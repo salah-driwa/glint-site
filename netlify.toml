@@ -1,0 +1,8 @@
+# The site is built on a developer machine (build.ps1) and uploaded; Netlify only serves it.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/app/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"

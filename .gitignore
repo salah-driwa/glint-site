@@ -1,0 +1,6 @@
+# Built from the glint-ui repo by build.ps1.
+/app/gallery.js
+/app/gallery_bg.wasm
+/app/assets/
+/demos.json
+.netlify/

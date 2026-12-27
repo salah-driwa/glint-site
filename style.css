@@ -1,0 +1,45 @@
+:root {
+  --bg: #0e0e12; --surface: #16161c; --raised: #1f1f28; --border: #2a2a35;
+  --fg: #ececf2; --muted: #9a9aa8; --accent: #8b7bfa;
+}
+:root[data-theme="light"] {
+  --bg: #fafafc; --surface: #ffffff; --raised: #f0f0f5; --border: #e2e2ea;
+  --fg: #17171c; --muted: #5d5d6b; --accent: #6a57e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh;
+  background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, sans-serif;
+}
+aside {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 10px;
+  padding: 16px; background: var(--surface); border-right: 1px solid var(--border);
+}
+.brand { font-weight: 700; font-size: 18px; color: var(--fg); text-decoration: none; }
+input, button {
+  font: inherit; color: var(--fg); background: var(--raised);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+nav { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+nav h3 { margin: 14px 0 4px; font-size: 11px; text-transform: uppercase; color: var(--muted); }
+nav a { display: block; padding: 3px 8px; border-radius: 8px; color: var(--muted); text-decoration: none; }
+nav a:hover, nav a[aria-current="page"] { background: var(--raised); color: var(--fg); }
+main { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 24px; }
+header p { margin: 2px 0 0; color: var(--muted); }
+.actions { display: flex; gap: 8px; }
+iframe { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.source-head { display: flex; justify-content: space-between; align-items: center; }
+h2 { margin: 0; font-size: 14px; }
+pre {
+  margin: 8px 0 0; padding: 14px; overflow: auto; max-height: 480px; border: 1px solid var(--border);
+  border-radius: 14px; background: var(--surface); font: 12px/1.6 ui-monospace, Consolas, monospace;
+}
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; max-height: 40vh; }
+}

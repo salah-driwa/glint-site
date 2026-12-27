@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glint: components for GPUI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <a class="brand" href="#">Glint</a>
+  <input id="search" type="search" placeholder="Search components" aria-label="Search components">
+  <nav id="nav"></nav>
+</aside>
+<main>
+  <header>
+    <div>
+      <h1 id="title">Glint</h1>
+      <p id="summary"></p>
+    </div>
+    <div class="actions">
+      <button id="theme" type="button">Light</button>
+      <button id="reload" type="button">Restart preview</button>
+    </div>
+  </header>
+  <iframe id="preview" title="Live preview"></iframe>
+  <section id="source">
+    <div class="source-head">
+      <h2>Code</h2>
+      <button id="copy" type="button">Copy</button>
+    </div>
+    <pre><code id="code"></code></pre>
+  </section>
+</main>
+<script src="site.js"></script>
+</body>
+</html>
