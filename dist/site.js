@@ -17,6 +17,10 @@ let loaded = "";
 let found = [];
 let marked = 0;
 const open = new Set();
+let filter = "All";
+// `null` keeps the library's own violet and radius.
+let custom = JSON.parse(localStorage.getItem("custom") || '{"accent":null,"radius":null}');
+const PRESETS = { Violet: "#8b7cff", Blue: "#5b8cff", Cyan: "#35c4dc", Emerald: "#3ecf8e", Amber: "#f0a83a", Rose: "#ff6b93" };
 
 // No name after # means the homepage.
 const current = () => demos.find((d) => d.name === decodeURIComponent(location.hash.slice(1)));
@@ -85,11 +89,18 @@ function sidebar() {
 function home() {
   byId("count").textContent = demos.length ? `${demos.length} components` : "Components";
   if (demos.length) byId("browse").href = link(demos[0]);
-  byId("categories").replaceChildren(...[...pages()].map(([page, items]) =>
-    element("a", { href: link(items[0]), className: "card" },
-      icon(ICONS[page]),
-      element("strong", { textContent: page }),
-      element("small", { textContent: `${items.length} components` }))));
+  byId("filters").replaceChildren(...["All", ...pages().keys()].map((page) => {
+    const chip = element("button", { type: "button" }, ...(ICONS[page] ? [icon(ICONS[page])] : []), page);
+    chip.setAttribute("aria-pressed", page === filter);
+    chip.addEventListener("click", () => { filter = page; home(); });
+    return chip;
+  }));
+  byId("grid").replaceChildren(...demos.filter((d) => filter === "All" || d.page === filter).map((demo) => {
+    const picture = element("span", { className: "picture" });
+    picture.innerHTML = thumbnail(demo);
+    return element("a", { href: link(demo), className: "thumb", title: demo.summary }, picture,
+      element("strong", { textContent: demo.name }));
+  }));
 }
 
 // A small Rust highlighter: comments, strings, keywords, types and numbers.
@@ -110,7 +121,12 @@ function highlight(code) {
 function load(again = false) {
   const demo = current();
   // A blank frame elsewhere, so no preview keeps running unseen.
-  const address = demo ? `app/index.html?demo=${encodeURIComponent(demo.name)}&theme=${theme}` : "about:blank";
+  let address = "about:blank";
+  if (demo) {
+    address = `app/index.html?demo=${encodeURIComponent(demo.name)}&theme=${theme}`;
+    if (custom.accent) address += `&accent=${custom.accent.slice(1)}`;
+    if (custom.radius !== null) address += `&radius=${custom.radius}`;
+  }
   if (address === loaded && !again) return;
   loaded = address;
   // Replacing the frame keeps the browser's Back button for the component list.
@@ -190,6 +206,43 @@ function openSearch() {
   palette.showModal();
 }
 
+// The site takes the chosen colour too, and shows the code that does the same in an app.
+function customise() {
+  const root = document.documentElement.style;
+  if (custom.accent) root.setProperty("--accent", custom.accent);
+  else root.removeProperty("--accent");
+  localStorage.setItem("custom", JSON.stringify(custom));
+  const radius = custom.radius ?? 10;
+  byId("accent").value = custom.accent || PRESETS.Violet;
+  byId("radius").value = radius;
+  byId("radius-value").textContent = radius;
+  const changes = [];
+  if (custom.accent) changes.push(`    t.accent = gpui::rgb(0x${custom.accent.slice(1)}).into();`);
+  if (custom.radius !== null) changes.push(`    t.radius = ${custom.radius}.0;`);
+  byId("theme-code").textContent = changes.length
+    ? `glint::theme::customize(|t| {\n${changes.join("\n")}\n}, cx);`
+    : "// Pick a colour or radius.";
+  byId("swatches").replaceChildren(...Object.entries(PRESETS).map(([name, hex]) => {
+    const swatch = element("button", { type: "button", title: name });
+    swatch.style.background = hex;
+    swatch.setAttribute("aria-label", name);
+    swatch.setAttribute("aria-pressed", (custom.accent || PRESETS.Violet) === hex);
+    swatch.addEventListener("click", () => set({ accent: hex }));
+    return swatch;
+  }));
+}
+
+function set(change) {
+  custom = { ...custom, ...change };
+  customise();
+  load();
+}
+
+function customizer(shown) {
+  byId("customizer").hidden = !shown;
+  byId("customize").setAttribute("aria-expanded", shown);
+}
+
 function paint() {
   document.documentElement.dataset.theme = theme;
   setIcon(byId("theme"), theme === "dark" ? "sun" : "moon");
@@ -201,15 +254,31 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     await navigator.clipboard.writeText(byId(button.dataset.copy).textContent);
     // Icon buttons swap their picture, text buttons their words.
     const words = button.querySelector("span:not(.icon)");
+    const before = words?.textContent;
     if (words) words.textContent = "Copied";
     else setIcon(button, "check");
     setTimeout(() => {
-      if (words) words.textContent = "Copy agent prompt";
+      if (words) words.textContent = before;
       else setIcon(button, "copy");
     }, 1500);
   });
 }
 
+byId("customize").addEventListener("click", () => customizer(byId("customizer").hidden));
+byId("accent").addEventListener("change", (event) => set({ accent: event.target.value }));
+byId("radius").addEventListener("input", (event) => (byId("radius-value").textContent = event.target.value));
+byId("radius").addEventListener("change", (event) => set({ radius: Number(event.target.value) }));
+byId("reset").addEventListener("click", () => set({ accent: null, radius: null }));
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest("#customizer, #customize")) customizer(false);
+});
+// In-page jumps must not change the address, which names the component.
+for (const node of document.querySelectorAll("[data-scroll]")) {
+  node.addEventListener("click", (event) => {
+    event.preventDefault();
+    byId(node.dataset.scroll).scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
 byId("open-search").addEventListener("click", openSearch);
 byId("search").addEventListener("input", search);
 byId("search").addEventListener("keydown", (event) => {
@@ -245,6 +314,7 @@ byId("theme").addEventListener("click", () => {
 window.addEventListener("hashchange", show);
 
 paint();
+customise();
 show();
 fetch("demos.json")
   .then((response) => response.json())

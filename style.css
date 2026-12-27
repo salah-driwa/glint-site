@@ -1,12 +1,12 @@
 :root {
   --bg: #0b0b0f; --surface: #131319; --raised: #1b1b23; --border: #25252f;
-  --fg: #ededf3; --muted: #9797a6; --accent: #8b7bfa; --tint: rgba(139, 123, 250, .13);
+  --fg: #ededf3; --muted: #9797a6; --accent: #8b7bfa;
   --comment: #6f7386; --string: #7fd4a0; --keyword: #c4a7ff; --type: #7fc4ff; --number: #f2b36f;
   --bar: 57px;
 }
 :root[data-theme="light"] {
   --bg: #ffffff; --surface: #fafafc; --raised: #f1f1f6; --border: #e6e6ee;
-  --fg: #16161c; --muted: #5f5f6e; --accent: #6a57e8; --tint: rgba(106, 87, 232, .1);
+  --fg: #16161c; --muted: #5f5f6e; --accent: #6a57e8;
   --comment: #8a8d9c; --string: #1d7f4e; --keyword: #7b35c9; --type: #1a6fb8; --number: #a9590c;
 }
 * { box-sizing: border-box; }
@@ -165,3 +165,49 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   .hero { padding: 28px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+:root { --tint: color-mix(in srgb, var(--accent) 13%, transparent); }
+h2 { scroll-margin-top: calc(var(--bar) + 12px); }
+#customizer {
+  position: fixed; z-index: 40; top: calc(var(--bar) + 8px); right: 18px; width: min(320px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); animation: in .18s ease-out;
+}
+#swatches { display: flex; gap: 10px; }
+#swatches button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--surface); }
+#swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); }
+.field { display: flex; align-items: center; gap: 10px; }
+.field input { margin-left: auto; accent-color: var(--accent); }
+.field input[type="color"] { width: 46px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+#customizer pre { padding: 10px 12px; font-size: 11.5px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+.filters button {
+  display: flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--border);
+  border-radius: 20px; color: var(--muted); font-size: 12.5px;
+}
+.filters button:hover { color: var(--fg); background: var(--raised); }
+.filters button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
+.filters .icon { width: 13px; height: 13px; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 22px 16px; }
+.thumb { display: flex; flex-direction: column; gap: 8px; content-visibility: auto; contain-intrinsic-size: auto 160px; }
+.picture {
+  display: block; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  transition: border-color .15s, translate .15s;
+}
+.thumb:hover .picture { border-color: var(--accent); translate: 0 -3px; }
+.thumb strong { padding: 0 4px; font-weight: 600; font-size: 13.5px; color: var(--muted); }
+.thumb:hover strong { color: var(--fg); }
+.thumb svg { display: block; width: 100%; height: auto; }
+/* The parts of a drawing. */
+svg .s { fill: var(--raised); }
+svg .m { fill: color-mix(in srgb, var(--muted) 38%, transparent); }
+svg .a { fill: var(--accent); }
+svg .w { fill: var(--bg); }
+svg .o { fill: none; stroke: color-mix(in srgb, var(--muted) 32%, transparent); stroke-width: 1.2; }
+svg .l, svg .wl { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg .wl { stroke: #fff; }
+svg .soft { fill: var(--tint); stroke: var(--accent); stroke-width: 1.5; }
+svg .dash { fill: none; stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-dasharray: 4 3; }
+svg .ring, svg .ringpath { fill: none; stroke: var(--raised); stroke-width: 9; }
+svg .thick { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
+svg .guide { fill: none; stroke: var(--border); stroke-width: .6; stroke-dasharray: 3 3; opacity: .7; }

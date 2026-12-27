@@ -13,8 +13,21 @@
   <button id="open-search" class="search-button" type="button">
     <span data-icon="search"></span><span class="label">Search components…</span><kbd>Ctrl K</kbd>
   </button>
+  <button id="customize" class="icon-button" type="button" aria-label="Customize colours" aria-expanded="false" data-icon="palette"></button>
   <button id="theme" class="icon-button" type="button" aria-label="Switch theme" data-icon="sun"></button>
 </header>
+
+<div id="customizer" hidden>
+  <strong>Accent colour</strong>
+  <div id="swatches"></div>
+  <label class="field">Custom<input id="accent" type="color" value="#8b7cff"></label>
+  <label class="field">Corner radius <output id="radius-value">10</output><input id="radius" type="range" min="0" max="20" value="10"></label>
+  <pre><code id="theme-code"></code></pre>
+  <div class="row">
+    <button class="button" type="button" data-copy="theme-code"><span>Copy code</span></button>
+    <button id="reset" class="button" type="button">Reset</button>
+  </div>
+</div>
 
 <div class="shell">
   <aside id="sidebar"><nav id="nav" aria-label="Components"></nav></aside>
@@ -27,12 +40,14 @@
         <p>Controls, forms, tables, charts, overlays and effects. Every preview here is the Rust code itself, running in your browser.</p>
         <div class="row">
           <a class="button primary" id="browse" href="#">Browse components<span data-icon="arrow-right"></span></a>
+          <a class="button" href="#" data-scroll="agent">Use it in your project</a>
           <button class="button" type="button" data-copy="prompt"><span data-icon="wand-sparkles"></span><span>Copy agent prompt</span></button>
         </div>
       </div>
 
-      <h2>Categories</h2>
-      <div id="categories" class="cards"></div>
+      <h2 id="all">All components</h2>
+      <div id="filters" class="filters"></div>
+      <div id="grid" class="thumbs"></div>
 
       <h2 id="agent">Build with it using Claude</h2>
       <p class="muted">Open your project in Claude Code, paste this and change the last line.</p>
@@ -93,6 +108,7 @@ gpui-kit = "=1.0.0"</code></pre>
   <ul id="results"></ul>
 </dialog>
 
+<script src="thumbs.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

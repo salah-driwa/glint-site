@@ -36,7 +36,7 @@ if ($LASTEXITCODE) { throw "code samples failed" }
 $dist = Join-Path $site "dist"
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory $dist | Out-Null
-Copy-Item "$site\index.html", "$site\site.js", "$site\style.css", "$site\demos.json" $dist
+Copy-Item "$site\index.html", "$site\site.js", "$site\thumbs.js", "$site\style.css", "$site\demos.json" $dist
 Copy-Item -Recurse "$site\app" $dist
 
 "Built. Try it: python scripts/serve.py    Publish: upload the dist folder."
