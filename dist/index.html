@@ -7,57 +7,92 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<aside>
-  <div class="top"><a class="brand" href="#">Glint</a><button id="theme" type="button">Light</button></div>
-  <input id="search" type="search" placeholder="Search components" aria-label="Search components">
-  <nav id="nav"></nav>
-</aside>
-<main>
-  <div id="home" hidden>
-    <h1>Glint</h1>
-    <p class="lead">Animated components for Rust GPUI apps: controls, forms, tables, charts, overlays and effects.
-      What you see in the previews is the Rust code itself, running in your browser.</p>
-    <div class="source-head">
-      <h2>Build with it using Claude</h2>
-      <button type="button" data-copy="prompt">Copy prompt</button>
-    </div>
-    <p>Open your project in Claude Code, paste this, and change the last line.</p>
-    <pre><code id="prompt">Install the Glint UI skill into this project, then use it.
+<header class="top">
+  <button id="menu" class="icon-button narrow" type="button" aria-label="Open navigation" data-icon="menu"></button>
+  <a class="brand" href="#"><span class="mark" data-icon="sparkles"></span>Glint</a>
+  <button id="open-search" class="search-button" type="button">
+    <span data-icon="search"></span><span class="label">Search components…</span><kbd>Ctrl K</kbd>
+  </button>
+  <button id="theme" class="icon-button" type="button" aria-label="Switch theme" data-icon="sun"></button>
+</header>
+
+<div class="shell">
+  <aside id="sidebar"><nav id="nav" aria-label="Components"></nav></aside>
+  <div id="scrim"></div>
+  <main>
+    <section id="home" hidden>
+      <div class="hero">
+        <span class="pill"><span data-icon="sparkles"></span><span id="count">Components</span> for Rust GPUI</span>
+        <h1>Animated UI, written once in Rust</h1>
+        <p>Controls, forms, tables, charts, overlays and effects. Every preview here is the Rust code itself, running in your browser.</p>
+        <div class="row">
+          <a class="button primary" id="browse" href="#">Browse components<span data-icon="arrow-right"></span></a>
+          <button class="button" type="button" data-copy="prompt"><span data-icon="wand-sparkles"></span><span>Copy agent prompt</span></button>
+        </div>
+      </div>
+
+      <h2>Categories</h2>
+      <div id="categories" class="cards"></div>
+
+      <h2 id="agent">Build with it using Claude</h2>
+      <p class="muted">Open your project in Claude Code, paste this and change the last line.</p>
+      <div class="block">
+        <button class="icon-button corner" type="button" data-copy="prompt" data-icon="copy" aria-label="Copy prompt"></button>
+        <pre class="wrap"><code id="prompt">Install the Glint UI skill into this project, then use it.
 
 1. The repository is private; use my GitHub sign-in: gh repo clone salah-driwa/glint-ui into a temporary folder.
 2. Copy its skills/glint folder to .claude/skills/glint in this project, then delete the temporary folder.
 3. Read .claude/skills/glint/SKILL.md and follow it to add Glint.
 
 Then build: a sales dashboard with stat tiles, a monthly line chart and a table of recent orders.</code></pre>
-    <div class="source-head">
+      </div>
+
       <h2>Or add it by hand</h2>
-      <button type="button" data-copy="manifest">Copy</button>
-    </div>
-    <pre><code id="manifest">[dependencies]
+      <p class="muted">Needs Rust 1.100 or newer and access to the private repository.</p>
+      <div class="block">
+        <button class="icon-button corner" type="button" data-copy="manifest" data-icon="copy" aria-label="Copy dependencies"></button>
+        <pre><code id="manifest">[dependencies]
 glint = { git = "https://github.com/salah-driwa/glint-ui" }
 gpui = "=0.3.0"
 gpui_platform = "=0.3.0"
 gpui-kit = "=1.0.0"</code></pre>
-    <p>Needs Rust 1.100 or newer and access to the private repository.</p>
-  </div>
-  <header>
-    <div>
-      <h1 id="title">Glint</h1>
-      <p id="summary"></p>
-    </div>
-    <div class="actions">
-      <button id="reload" type="button">Restart preview</button>
-    </div>
-  </header>
-  <iframe id="preview" title="Live preview"></iframe>
-  <section id="source">
-    <div class="source-head">
-      <h2>Code</h2>
-      <button type="button" data-copy="code">Copy</button>
-    </div>
-    <pre><code id="code"></code></pre>
-  </section>
-</main>
+      </div>
+    </section>
+
+    <article id="component" hidden>
+      <p class="crumbs"><a href="#">Components</a><span data-icon="chevron-right"></span><span id="crumb"></span></p>
+      <div class="title">
+        <h1 id="title"></h1>
+        <div class="row">
+          <a class="icon-button" id="previous" aria-label="Previous component" data-icon="chevron-left"></a>
+          <a class="icon-button" id="next" aria-label="Next component" data-icon="chevron-right"></a>
+        </div>
+      </div>
+      <p id="summary" class="muted"></p>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-preview" type="button" role="tab"><span data-icon="eye"></span>Preview</button>
+        <button id="tab-code" type="button" role="tab"><span data-icon="code"></span>Code</button>
+      </div>
+      <div id="panel-preview" role="tabpanel">
+        <button id="reload" class="icon-button corner" type="button" aria-label="Restart preview" data-icon="rotate-ccw"></button>
+        <iframe id="preview" title="Live preview"></iframe>
+      </div>
+      <div id="panel-code" class="block" role="tabpanel" hidden>
+        <button class="icon-button corner" type="button" data-copy="code" data-icon="copy" aria-label="Copy code"></button>
+        <pre><code id="code"></code></pre>
+      </div>
+
+      <div id="pager" class="pager"></div>
+    </article>
+  </main>
+</div>
+
+<dialog id="palette" aria-label="Search components">
+  <div class="palette-input"><span data-icon="search"></span><input id="search" type="text" placeholder="Search components…" autocomplete="off" aria-label="Search"></div>
+  <ul id="results"></ul>
+</dialog>
+
 <script src="site.js"></script>
 </body>
 </html>
