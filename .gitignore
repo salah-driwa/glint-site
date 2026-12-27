@@ -4,3 +4,4 @@
 /app/assets/
 /demos.json
 .netlify/
+/dist/

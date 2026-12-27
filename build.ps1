@@ -28,4 +28,11 @@ Copy-Item "$glint\crates\gallery\fonts\*-LICENSE" "$site\app\assets"
 
 python "$site\scripts\snippets.py" "$glint" "$site\demos.json"
 if ($LASTEXITCODE) { throw "code samples failed" }
-"Built. Now run: python scripts/serve.py"
+# Exactly what goes online: no scripts, no repository files.
+$dist = Join-Path $site "dist"
+if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
+New-Item -ItemType Directory $dist | Out-Null
+Copy-Item "$site\index.html", "$site\site.js", "$site\style.css", "$site\demos.json" $dist
+Copy-Item -Recurse "$site\app" $dist
+
+"Built. Try it: python scripts/serve.py    Publish: upload the dist folder."

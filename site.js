@@ -76,6 +76,7 @@ byId("theme").addEventListener("click", () => {
 window.addEventListener("hashchange", show);
 
 paint();
+show();
 fetch("demos.json")
   .then((response) => response.json())
   .then((entries) => { demos = entries; show(); })

@@ -1,6 +1,6 @@
 # The site is built on a developer machine (build.ps1) and uploaded; Netlify only serves it.
 [build]
-  publish = "."
+  publish = "dist"
 
 [[headers]]
   for = "/app/*.wasm"

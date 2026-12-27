@@ -22,6 +22,11 @@ python scripts/serve.py
 
 The `wasm-bindgen-cli` version must match `wasm-bindgen` in glint-ui's `Cargo.lock`.
 
+## Publish
+
+The built files are not in git, so a Netlify deploy from the repository has nothing to publish. After
+`./build.ps1`, drag the `dist` folder onto the site's Deploys page in Netlify.
+
 ## Limits
 
 - The app is about 35 MB (9 MB compressed), downloaded once and cached.
