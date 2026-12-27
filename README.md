@@ -4,6 +4,8 @@ The showcase for [glint-ui](https://github.com/salah-driwa/glint-ui): every comp
 browser, with the code that draws it. The components are the Rust GPUI ones compiled to WebAssembly;
 the page around them is plain HTML, CSS and JavaScript.
 
+Live at <https://salah-driwa.github.io/glint-site/>.
+
 ## Build
 
 Needs a `glint-ui` checkout beside this folder, Python, and:
@@ -24,7 +26,7 @@ The `wasm-bindgen-cli` version must match `wasm-bindgen` in glint-ui's `Cargo.lo
 
 ## Publish
 
-Netlify publishes the `dist` folder on every push. After a change, run `./build.ps1`, commit `dist` and
+GitHub Pages publishes the `dist` folder on every push to `main` (`.github/workflows/pages.yml`). After a change, run `./build.ps1`, commit `dist` and
 push. Each rebuilt app adds about 9 MB to the git history.
 
 ## Limits
