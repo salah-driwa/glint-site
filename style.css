@@ -43,3 +43,11 @@ pre {
   body { grid-template-columns: 1fr; }
   aside { position: static; height: auto; max-height: 40vh; }
 }
+
+[hidden] { display: none !important; }
+#home { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+#home p { margin: 0; color: var(--muted); }
+#home .lead { font-size: 16px; }
+#home pre { margin: 0; white-space: pre-wrap; }
+#home .source-head { margin-top: 12px; }
+.top { display: flex; justify-content: space-between; align-items: center; }

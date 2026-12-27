@@ -4,9 +4,10 @@ const preview = byId("preview");
 let demos = [];
 let theme = localStorage.getItem("theme") || "dark";
 
+// No name after # means the homepage.
 const current = () => {
   const name = decodeURIComponent(location.hash.slice(1));
-  return demos.find((d) => d.name === name) || demos[0];
+  return demos.find((d) => d.name === name);
 };
 
 function list() {
@@ -30,18 +31,23 @@ function list() {
 }
 
 function load() {
-  const address = `app/index.html?demo=${encodeURIComponent(current().name)}&theme=${theme}`;
+  const demo = current();
+  // A blank frame on the homepage, so no preview keeps running behind it.
+  const address = demo ? `app/index.html?demo=${encodeURIComponent(demo.name)}&theme=${theme}` : "about:blank";
   // Replacing the frame keeps the browser's Back button for the component list.
   preview.contentWindow.location.replace(address);
 }
 
 function show() {
   const demo = current();
-  byId("title").textContent = demo.name;
-  byId("summary").textContent = demo.summary;
-  byId("code").textContent = demo.code;
-  byId("source").hidden = !demo.code;
-  document.title = `${demo.name} · Glint`;
+  byId("home").hidden = Boolean(demo);
+  document.querySelector("main > header").hidden = !demo;
+  preview.hidden = !demo;
+  byId("source").hidden = !demo?.code;
+  byId("title").textContent = demo?.name ?? "";
+  byId("summary").textContent = demo?.summary ?? "";
+  byId("code").textContent = demo?.code ?? "";
+  document.title = demo ? `${demo.name} · Glint` : "Glint: components for GPUI";
   list();
   load();
 }
@@ -53,7 +59,14 @@ function paint() {
 
 byId("search").addEventListener("input", list);
 byId("reload").addEventListener("click", load);
-byId("copy").addEventListener("click", () => navigator.clipboard.writeText(byId("code").textContent));
+for (const button of document.querySelectorAll("[data-copy]")) {
+  button.addEventListener("click", async () => {
+    const label = button.textContent;
+    await navigator.clipboard.writeText(byId(button.dataset.copy).textContent);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = label), 1500);
+  });
+}
 byId("theme").addEventListener("click", () => {
   theme = theme === "dark" ? "light" : "dark";
   localStorage.setItem("theme", theme);
@@ -66,4 +79,4 @@ paint();
 fetch("demos.json")
   .then((response) => response.json())
   .then((entries) => { demos = entries; show(); })
-  .catch(() => { byId("summary").textContent = "Run build.ps1 first, then serve this folder."; });
+  .catch(() => { byId("nav").textContent = "Run build.ps1 first, then serve this folder."; });
