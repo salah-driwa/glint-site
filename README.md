@@ -24,8 +24,8 @@ The `wasm-bindgen-cli` version must match `wasm-bindgen` in glint-ui's `Cargo.lo
 
 ## Publish
 
-The built files are not in git, so a Netlify deploy from the repository has nothing to publish. After
-`./build.ps1`, drag the `dist` folder onto the site's Deploys page in Netlify.
+Netlify publishes the `dist` folder on every push. After a change, run `./build.ps1`, commit `dist` and
+push. Each rebuilt app adds about 9 MB to the git history.
 
 ## Limits
 

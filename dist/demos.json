@@ -1,0 +1,1619 @@
+[
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "Button",
+  "summary": "Variants, tones, sizes and loading",
+  "code": "fn buttons(_: &mut Window, cx: &mut App) -> AnyElement {\n    let variants = [\n        (\"Primary\", ButtonVariant::Primary),\n        (\"Secondary\", ButtonVariant::Secondary),\n        (\"Outline\", ButtonVariant::Outline),\n        (\"Ghost\", ButtonVariant::Ghost),\n        (\"Soft\", ButtonVariant::Soft),\n    ];\n    let tones = [\n        (\"Neutral\", Tone::Neutral),\n        (\"Success\", Tone::Success),\n        (\"Warning\", Tone::Warning),\n        (\"Danger\", Tone::Danger),\n        (\"Info\", Tone::Info),\n    ];\n    column()\n        .child(label(\"Variants\", cx))\n        .child(row().children(variants.map(|(name, v)| Button::new(name).label(name).variant(v))))\n        .child(label(\"Tones\", cx))\n        .child(row().children(tones.map(|(name, t)| Button::new(name).label(name).tone(t))))\n        .child(label(\"Sizes, icons and states\", cx))\n        .child(\n            row()\n                .child(Button::new(\"sm\").label(\"Small\").size(Size::Sm))\n                .child(Button::new(\"md\").label(\"Save\").icon(\"check\"))\n                .child(Button::new(\"lg\").label(\"Large\").size(Size::Lg).pill())\n                .child(Button::new(\"icon\").icon(\"settings\"))\n                .child(Button::new(\"loading\").label(\"Saving\").loading(true))\n                .child(Button::new(\"disabled\").label(\"Disabled\").disabled(true)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "IconButton",
+  "summary": "The icon grows on hover, with a badge",
+  "code": "fn icon_buttons(window: &mut Window, cx: &mut App) -> AnyElement {\n    let count = keyed(\"count\", window, cx, || 3usize);\n    let value = *count.read(cx);\n    let more = count.clone();\n    row()\n        .child(\n            IconButton::new(\"bell\", \"bell\")\n                .badge(value)\n                .on_click(move |_, cx| update(&more, cx, |c| *c += 1)),\n        )\n        .child(IconButton::new(\"heart\", \"heart\").tone(Tone::Danger))\n        .child(IconButton::new(\"gear\", \"settings\").variant(ButtonVariant::Secondary))\n        .child(IconButton::new(\"plus\", \"plus\").variant(ButtonVariant::Outline))\n        .child(\n            IconButton::new(\"send\", \"send\")\n                .variant(ButtonVariant::Primary)\n                .tone(Tone::Accent)\n                .size(Size::Lg),\n        )\n        .child(\n            IconButton::new(\"star\", \"star\")\n                .variant(ButtonVariant::Soft)\n                .tone(Tone::Warning)\n                .size(Size::Sm),\n        )\n        .child(IconButton::new(\"off\", \"trash\").disabled(true))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "ButtonGroup",
+  "summary": "Related actions in one bar",
+  "code": "fn button_group(window: &mut Window, cx: &mut App) -> AnyElement {\n    let last = keyed(\"last\", window, cx, || None::<usize>);\n    let value = *last.read(cx);\n    let set = last.clone();\n    row()\n        .child(\n            ButtonGroup::new(\"edit\")\n                .labeled_item(\"copy\", \"Copy\")\n                .labeled_item(\"share-2\", \"Share\")\n                .labeled_item(\"download\", \"Export\")\n                .on_click(move |ix, _, cx| update(&set, cx, |l| *l = Some(ix))),\n        )\n        .child(\n            ButtonGroup::new(\"align\")\n                .icon_item(\"bold\")\n                .icon_item(\"italic\")\n                .icon_item(\"underline\")\n                .size(Size::Sm),\n        )\n        .child(label(\n            value.map_or(\"Nothing clicked\".to_string(), |ix| format!(\"Clicked item {ix}\")),\n            cx,\n        ))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "SplitButton",
+  "summary": "A main action with more behind the chevron",
+  "code": "fn split_button(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, || \"Pick an option\".to_string());\n    let text = picked.read(cx).clone();\n    let set = picked.clone();\n    row()\n        .child(\n            SplitButton::new(\"merge\", \"Merge\")\n                .icon(\"git-merge\")\n                .option(\"Create a merge commit\")\n                .option(\"Squash and merge\")\n                .option(\"Rebase and merge\")\n                .on_select(move |ix, _, cx| {\n                    let ix = *ix;\n                    update(&set, cx, |p| *p = format!(\"Chose option {}\", ix + 1))\n                }),\n        )\n        .child(\n            SplitButton::new(\"delete\", \"Delete\")\n                .tone(Tone::Danger)\n                .option(\"Archive instead\")\n                .option(\"Delete for everyone\"),\n        )\n        .child(label(text, cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "ToggleButton",
+  "summary": "Stays pressed",
+  "code": "fn toggle_button(window: &mut Window, cx: &mut App) -> AnyElement {\n    let pinned = keyed(\"pinned\", window, cx, || false);\n    let muted = keyed(\"muted\", window, cx, || true);\n    let (a, b) = (*pinned.read(cx), *muted.read(cx));\n    row()\n        .child(\n            ToggleButton::new(\"pin\")\n                .icon(\"bookmark\")\n                .label(\"Bookmark\")\n                .pressed(a)\n                .on_change(move |v, _, cx| update(&pinned, cx, |s| *s = *v)),\n        )\n        .child(\n            ToggleButton::new(\"mute\")\n                .icon(\"bell-off\")\n                .pressed(b)\n                .on_change(move |v, _, cx| update(&muted, cx, |s| *s = *v)),\n        )\n        .child(ToggleButton::new(\"off\").label(\"Disabled\").disabled(true))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "ToggleGroup",
+  "summary": "One choice or many",
+  "code": "fn toggle_group(window: &mut Window, cx: &mut App) -> AnyElement {\n    let one = keyed(\"one\", window, cx, || vec![0usize]);\n    let many = keyed(\"many\", window, cx, || vec![0usize, 2]);\n    let (a, b) = (one.read(cx).clone(), many.read(cx).clone());\n    row()\n        .child(\n            ToggleGroup::new(\"view\")\n                .item(\"Day\")\n                .item(\"Week\")\n                .item(\"Month\")\n                .selected(a)\n                .on_change(move |v, _, cx| update(&one, cx, |s| *s = v.clone())),\n        )\n        .child(\n            ToggleGroup::new(\"format\")\n                .icon_item(\"bold\")\n                .icon_item(\"italic\")\n                .icon_item(\"underline\")\n                .multiple()\n                .selected(b)\n                .on_change(move |v, _, cx| update(&many, cx, |s| *s = v.clone())),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "FloatingActionButton",
+  "summary": "A speed dial that fans out",
+  "code": "fn fab(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .h(px(200.0))\n        .items_end()\n        .gap(px(120.0))\n        .pl(px(120.0))\n        .child(\n            FloatingActionButton::new(\"create\")\n                .action(\"file-text\", \"New document\")\n                .action(\"image\", \"Upload image\")\n                .action(\"folder-plus\", \"New folder\"),\n        )\n        .child(\n            FloatingActionButton::new(\"compose\")\n                .icon(\"pencil\")\n                .tone(Tone::Success),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "CopyButton",
+  "summary": "Copies and answers with a tick",
+  "code": "fn copy(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .child(CopyButton::new(\"icon\", \"cargo add glint\"))\n        .child(CopyButton::new(\"text\", \"cargo add glint\").label(\"Copy command\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "RippleButton",
+  "summary": "A wave from where you press",
+  "code": "fn ripple(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .child(RippleButton::new(\"a\", \"Press me\").size(Size::Lg))\n        .child(RippleButton::new(\"b\", \"Pill ripple\").tone(Tone::Success).pill())\n        .child(RippleButton::new(\"c\", \"Neutral\").tone(Tone::Neutral))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "ShimmerButton",
+  "summary": "Light sweeping across",
+  "code": "fn shimmer(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .child(ShimmerButton::new(\"a\", \"Get started\").icon(\"sparkles\"))\n        .child(ShimmerButton::new(\"b\", \"Upgrade\").tone(Tone::Warning))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "GlowButton",
+  "summary": "A breathing halo",
+  "code": "fn glow(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .p(px(16.0))\n        .gap(px(32.0))\n        .child(GlowButton::new(\"a\", \"Launch\").icon(\"rocket\"))\n        .child(GlowButton::new(\"b\", \"Go live\").tone(Tone::Success))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "HoldToConfirmButton",
+  "summary": "Keep holding to go through with it",
+  "code": "fn hold(window: &mut Window, cx: &mut App) -> AnyElement {\n    let times = keyed(\"times\", window, cx, || 0usize);\n    let value = *times.read(cx);\n    let count = times.clone();\n    row()\n        .child(\n            HoldToConfirmButton::new(\"delete\", \"Hold to delete\")\n                .done_label(\"Deleted\")\n                .on_confirm(move |_, cx| update(&count, cx, |c| *c += 1)),\n        )\n        .child(\n            HoldToConfirmButton::new(\"publish\", \"Hold to publish\")\n                .done_label(\"Published\")\n                .icon(\"upload\")\n                .tone(Tone::Accent),\n        )\n        .child(label(format!(\"Deleted {value} times\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "SlideToConfirm",
+  "summary": "Drag the knob to the end",
+  "code": "fn slide(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .child(SlideToConfirm::new(\"pay\", \"Slide to pay\").done_label(\"Paid\"))\n        .child(\n            SlideToConfirm::new(\"off\", \"Slide to power off\")\n                .tone(Tone::Danger)\n                .width(340.0),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "StatefulButton",
+  "summary": "Idle, loading, done",
+  "code": "fn stateful(window: &mut Window, cx: &mut App) -> AnyElement {\n    let status = keyed(\"status\", window, cx, ButtonStatus::default);\n    let value = *status.read(cx);\n    let run = status.clone();\n    row()\n        .child(\n            StatefulButton::new(\"send\", \"Send message\")\n                .status(value)\n                .loading_label(\"Sending\")\n                .done_label(\"Sent\")\n                .on_click(move |window, cx| {\n                    update(&run, cx, |s| *s = ButtonStatus::Loading);\n                    let state = run.clone();\n                    window\n                        .spawn(cx, async move |cx| {\n                            let steps = [(1400, ButtonStatus::Done), (1600, ButtonStatus::Idle)];\n                            for (wait, next) in steps {\n                                cx.background_executor().timer(Duration::from_millis(wait)).await;\n                                cx.update(|_, cx| update(&state, cx, |s| *s = next)).ok();\n                            }\n                        })\n                        .detach();\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Actions",
+  "name": "Link",
+  "summary": "The underline draws itself",
+  "code": "fn links(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .gap(px(24.0))\n        .child(Link::new(\"plain\", \"Read the guide\"))\n        .child(Link::new(\"out\", \"gpui.rs\").href(\"https://www.gpui.rs\").external())\n        .child(Link::new(\"quiet\", \"Privacy\").tone(Tone::Neutral))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "Switch",
+  "summary": "A knob that stretches as it travels",
+  "code": "fn switch(window: &mut Window, cx: &mut App) -> AnyElement {\n    let on = keyed(\"on\", window, cx, || true);\n    let value = *on.read(cx);\n    let flip = |id: &'static str| {\n        let on = on.clone();\n        Switch::new(id)\n            .checked(value)\n            .on_change(move |v, _, cx| update(&on, cx, |s| *s = *v))\n    };\n    column()\n        .child(\n            row()\n                .gap(px(20.0))\n                .child(flip(\"sm\").size(Size::Sm))\n                .child(flip(\"md\"))\n                .child(flip(\"lg\").size(Size::Lg))\n                .child(flip(\"ok\").tone(Tone::Success)),\n        )\n        .child(\n            row()\n                .gap(px(20.0))\n                .child(flip(\"labelled\").label(\"Notifications\"))\n                .child(Switch::new(\"off\").label(\"Disabled\").disabled(true))\n                .child(Switch::new(\"on-off\").checked(true).disabled(true)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "IconSwitch",
+  "summary": "Theme toggle with a turning icon",
+  "code": "fn icon_switch(window: &mut Window, cx: &mut App) -> AnyElement {\n    let dark = keyed(\"dark\", window, cx, || false);\n    let sound = keyed(\"sound\", window, cx, || true);\n    let (a, b) = (*dark.read(cx), *sound.read(cx));\n    row()\n        .gap(px(20.0))\n        .child(\n            IconSwitch::new(\"theme\")\n                .checked(a)\n                .on_change(move |v, _, cx| update(&dark, cx, |s| *s = *v)),\n        )\n        .child(\n            IconSwitch::new(\"sound\")\n                .icons(\"volume-off\", \"volume-2\")\n                .checked(b)\n                .on_change(move |v, _, cx| update(&sound, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "Checkbox",
+  "summary": "The tick draws itself",
+  "code": "fn checkbox(window: &mut Window, cx: &mut App) -> AnyElement {\n    let on = keyed(\"on\", window, cx, || true);\n    let value = *on.read(cx);\n    row()\n        .items_start()\n        .gap(px(24.0))\n        .child(\n            Checkbox::new(\"main\")\n                .label(\"Send me updates\")\n                .description(\"About once a month\")\n                .checked(value)\n                .on_change(move |v, _, cx| update(&on, cx, |s| *s = *v)),\n        )\n        .child(Checkbox::new(\"mixed\").label(\"Mixed\").indeterminate(true))\n        .child(Checkbox::new(\"off\").label(\"Unchecked\"))\n        .child(\n            Checkbox::new(\"disabled\")\n                .label(\"Disabled\")\n                .checked(true)\n                .disabled(true),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "CheckboxGroup",
+  "summary": "With select all",
+  "code": "fn checkbox_group(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, || vec![0usize]);\n    let value = picked.read(cx).clone();\n    CheckboxGroup::new(\"toppings\")\n        .select_all(\"All toppings\")\n        .option(\"Cheese\")\n        .option(\"Mushrooms\")\n        .option(\"Olives\")\n        .selected(value)\n        .on_change(move |v, _, cx| update(&picked, cx, |s| *s = v.clone()))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "RadioGroup",
+  "summary": "One of many",
+  "code": "fn radio_group(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, || 0usize);\n    let value = *picked.read(cx);\n    let other = picked.clone();\n    row()\n        .items_start()\n        .gap(px(48.0))\n        .child(\n            RadioGroup::new(\"plan\")\n                .option(\"Free\")\n                .option(\"Pro\")\n                .option(\"Team\")\n                .selected(value)\n                .on_change(move |v, _, cx| update(&picked, cx, |s| *s = *v)),\n        )\n        .child(\n            RadioGroup::new(\"inline\")\n                .horizontal()\n                .option(\"Small\")\n                .option(\"Medium\")\n                .option(\"Large\")\n                .selected(value)\n                .on_change(move |v, _, cx| update(&other, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "RadioCards",
+  "summary": "Choices with room to explain",
+  "code": "fn radio_cards(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, || 1usize);\n    let value = *picked.read(cx);\n    RadioCards::new(\"deploy\")\n        .card(\"zap\", \"Instant\", \"Live in seconds\")\n        .card(\"cloud\", \"Managed\", \"We run it for you\")\n        .card(\"lock\", \"Private\", \"Inside your network\")\n        .selected(value)\n        .on_change(move |v, _, cx| update(&picked, cx, |s| *s = *v))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "SegmentedControl",
+  "summary": "A gliding highlight",
+  "code": "fn segmented(window: &mut Window, cx: &mut App) -> AnyElement {\n    let view = keyed(\"view\", window, cx, || 0usize);\n    let range = keyed(\"range\", window, cx, || 2usize);\n    let (a, b) = (*view.read(cx), *range.read(cx));\n    column()\n        .items_start()\n        .child(\n            SegmentedControl::new(\"view\")\n                .icon_item(\"layout-grid\", \"Grid\")\n                .icon_item(\"list\", \"List\")\n                .icon_item(\"calendar-days\", \"Calendar\")\n                .selected(a)\n                .on_change(move |v, _, cx| update(&view, cx, |s| *s = *v)),\n        )\n        .child(\n            SegmentedControl::new(\"range\")\n                .item(\"1D\")\n                .item(\"1W\")\n                .item(\"1M\")\n                .item(\"1Y\")\n                .item_width(56.0)\n                .pill()\n                .selected(b)\n                .on_change(move |v, _, cx| update(&range, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "Slider",
+  "summary": "Click or drag",
+  "code": "fn slider(window: &mut Window, cx: &mut App) -> AnyElement {\n    let volume = keyed(\"volume\", window, cx, || 40.0f32);\n    let value = *volume.read(cx);\n    column()\n        .pt(px(20.0))\n        .gap(px(24.0))\n        .child(\n            row()\n                .child(\n                    Slider::new(\"volume\")\n                        .value(value)\n                        .on_change(move |v, _, cx| update(&volume, cx, |s| *s = *v)),\n                )\n                .child(label(format!(\"{value:.0}\"), cx)),\n        )\n        .child(Slider::new(\"disabled\").value(60.0).disabled(true))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "RangeSlider",
+  "summary": "A low and a high end",
+  "code": "fn range_slider(window: &mut Window, cx: &mut App) -> AnyElement {\n    let price = keyed(\"price\", window, cx, || (20.0f32, 70.0f32));\n    let (low, high) = *price.read(cx);\n    row()\n        .pt(px(20.0))\n        .child(\n            RangeSlider::new(\"price\")\n                .value(low, high)\n                .width(300.0)\n                .on_change(move |v, _, cx| update(&price, cx, |s| *s = *v)),\n        )\n        .child(label(format!(\"{low:.0} to {high:.0}\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "ElasticSlider",
+  "summary": "Drag past the ends",
+  "code": "fn elastic(window: &mut Window, cx: &mut App) -> AnyElement {\n    let volume = keyed(\"volume\", window, cx, || 50.0f32);\n    let value = *volume.read(cx);\n    row()\n        .child(\n            ElasticSlider::new(\"volume\")\n                .value(value)\n                .width(320.0)\n                .on_change(move |v, _, cx| update(&volume, cx, |s| *s = *v)),\n        )\n        .child(label(format!(\"{value:.0}\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "AngleDial",
+  "summary": "Turn to pick an angle",
+  "code": "fn dial(window: &mut Window, cx: &mut App) -> AnyElement {\n    let angle = keyed(\"angle\", window, cx, || 45.0f32);\n    let value = *angle.read(cx);\n    let other = angle.clone();\n    row()\n        .gap(px(32.0))\n        .child(\n            AngleDial::new(\"free\")\n                .value(value)\n                .on_change(move |v, _, cx| update(&angle, cx, |s| *s = *v)),\n        )\n        .child(\n            AngleDial::new(\"steps\")\n                .value(value)\n                .size(128.0)\n                .step(15.0)\n                .on_change(move |v, _, cx| update(&other, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "Rating",
+  "summary": "Stars with preview and fractions",
+  "code": "fn rating(window: &mut Window, cx: &mut App) -> AnyElement {\n    let stars = keyed(\"stars\", window, cx, || 3.0f32);\n    let value = *stars.read(cx);\n    column()\n        .child(\n            Rating::new(\"pick\")\n                .value(value)\n                .size(28.0)\n                .on_change(move |v, _, cx| update(&stars, cx, |s| *s = *v)),\n        )\n        .child(\n            row()\n                .child(Rating::new(\"read\").value(3.6).size(18.0))\n                .child(label(\"3.6, read only\", cx)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "EmojiRating",
+  "summary": "Five faces",
+  "code": "fn emoji(window: &mut Window, cx: &mut App) -> AnyElement {\n    let face = keyed(\"face\", window, cx, || 0usize);\n    let value = *face.read(cx);\n    row()\n        .child(\n            EmojiRating::new(\"mood\")\n                .value(value)\n                .on_change(move |v, _, cx| update(&face, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "Stepper",
+  "summary": "Hold to keep counting",
+  "code": "fn stepper(window: &mut Window, cx: &mut App) -> AnyElement {\n    let guests = keyed(\"guests\", window, cx, || 2i64);\n    let price = keyed(\"price\", window, cx, || 50i64);\n    let (a, b) = (*guests.read(cx), *price.read(cx));\n    row()\n        .gap(px(20.0))\n        .child(\n            Stepper::new(\"guests\")\n                .value(a)\n                .range(0, 12)\n                .on_change(move |v, _, cx| update(&guests, cx, |s| *s = *v)),\n        )\n        .child(\n            Stepper::new(\"price\")\n                .value(b)\n                .range(0, 500)\n                .step(5)\n                .on_change(move |v, _, cx| update(&price, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Basics",
+  "page": "Controls",
+  "name": "Chip",
+  "summary": "Pick and remove",
+  "code": "fn chips(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, || vec![true, false, false]);\n    let tags = keyed(\"tags\", window, cx, || vec![\"rust\", \"gpui\", \"motion\"]);\n    let on = picked.read(cx).clone();\n    let left = tags.read(cx).clone();\n    let filters = [\"Open now\", \"Free parking\", \"Pet friendly\"];\n    let icons = [\"zap\", \"map-pin\", \"heart\"];\n    let mut pick = row();\n    for (ix, name) in filters.into_iter().enumerate() {\n        let picked = picked.clone();\n        pick = pick.child(\n            Chip::new(name, name)\n                .icon(icons[ix])\n                .selected(on[ix])\n                .on_change(move |v, _, cx| update(&picked, cx, |s| s[ix] = *v)),\n        );\n    }\n    let mut removable = row();\n    for name in left {\n        let tags = tags.clone();\n        removable = removable.child(\n            Chip::new(name, name).on_remove(move |_, cx| update(&tags, cx, |s| s.retain(|t| *t != name))),\n        );\n    }\n    let reset = tags.clone();\n    column()\n        .child(pick)\n        .child(\n            removable.child(\n                Chip::new(\"reset\", \"Reset tags\")\n                    .icon(\"rotate-ccw\")\n                    .on_change(move |_, _, cx| update(&reset, cx, |s| *s = vec![\"rust\", \"gpui\", \"motion\"])),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "TextField",
+  "summary": "Floating label, clear button, error shake",
+  "code": "fn text_field(window: &mut Window, cx: &mut App) -> AnyElement {\n    let failed = keyed(\"failed\", window, cx, || false);\n    let is_failed = *failed.read(cx);\n    narrow()\n        .child(TextField::new(\"name\").label(\"Full name\").icon(\"user\").clearable())\n        .child(\n            TextField::new(\"email\")\n                .label(\"Email\")\n                .default_value(\"ada@example\")\n                .hint(\"We never share it\")\n                .error(is_failed.then_some(\"That address has no domain ending\")),\n        )\n        .child(TextField::new(\"plain\").placeholder(\"No label, just a placeholder\"))\n        .child(TextField::new(\"off\").label(\"Disabled\").disabled(true))\n        .child(\n            Button::new(\"fail\")\n                .label(if is_failed { \"Clear error\" } else { \"Show error\" })\n                .on_click(move |_, _, cx| update(&failed, cx, |f| *f = !*f)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "Textarea",
+  "summary": "Grows with the text and counts characters",
+  "code": "fn textarea(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(\n            TextareaField::new(\"bio\")\n                .label(\"About you\")\n                .placeholder(\"A few lines...\")\n                .max_chars(120),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "PasswordField",
+  "summary": "Reveal button and strength bar",
+  "code": "fn password(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(PasswordField::new(\"pw\").label(\"New password\").strength_bar())\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "SearchField",
+  "summary": "Escape clears it",
+  "code": "fn search(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(SearchField::new(\"plain\").shortcut(\"Ctrl K\"))\n        .child(SearchField::new(\"busy\").placeholder(\"Searching...\").loading(true))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "NumberField",
+  "summary": "Type, click or use the arrow keys",
+  "code": "fn number(window: &mut Window, cx: &mut App) -> AnyElement {\n    let total = keyed(\"qty\", window, cx, || 2.0_f64);\n    let shown = *total.read(cx);\n    narrow()\n        .child(\n            NumberField::new(\"qty\")\n                .label(\"Quantity\")\n                .default_value(2.0)\n                .min(0.0)\n                .max(20.0)\n                .on_change(move |v, _, cx| update(&total, cx, |s| *s = *v)),\n        )\n        .child(label(format!(\"Value: {shown}\"), cx))\n        .child(\n            NumberField::new(\"weight\")\n                .label(\"Weight\")\n                .suffix(\"kg\")\n                .default_value(1.5)\n                .step(0.25)\n                .precision(2),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "PinInput",
+  "summary": "One box per character, paste works",
+  "code": "fn pin(window: &mut Window, cx: &mut App) -> AnyElement {\n    let code = keyed(\"code\", window, cx, SharedString::default);\n    let value = code.read(cx).clone();\n    let wrong = value.len() == 4 && value != \"1234\";\n    column()\n        .child(label(\"The code is 1234\", cx))\n        .child(\n            PinInput::new(\"check\")\n                .length(4)\n                .error(wrong)\n                .on_change(move |v, _, cx| update(&code, cx, |s| *s = v.clone())),\n        )\n        .child(label(\"Masked, six characters\", cx))\n        .child(PinInput::new(\"secret\").masked().alphanumeric())\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "TagsInput",
+  "summary": "Enter or comma adds, backspace removes",
+  "code": "fn tags(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(\n            TagsInput::new(\"tags\")\n                .label(\"Topics\")\n                .default_tags([\"rust\", \"gpui\"])\n                .max(6),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "MaskedInput",
+  "summary": "The pattern fills in the punctuation",
+  "code": "fn masked(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(\n            MaskedInput::new(\"phone\", \"(999) 999-9999\")\n                .label(\"Phone\")\n                .icon(\"phone\"),\n        )\n        .child(MaskedInput::new(\"card\", \"9999 9999 9999 9999\").label(\"Card number\"))\n        .child(MaskedInput::new(\"plate\", \"AA-999-AA\").label(\"Plate\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "InputGroup",
+  "summary": "Text and buttons joined to a field",
+  "code": "fn group(window: &mut Window, cx: &mut App) -> AnyElement {\n    let went = keyed(\"went\", window, cx, SharedString::default);\n    let value = went.read(cx).clone();\n    narrow()\n        .child(\n            InputGroup::new(\"site\")\n                .placeholder(\"example\")\n                .leading(\"https://\")\n                .trailing(\".com\"),\n        )\n        .child(\n            InputGroup::new(\"join\")\n                .placeholder(\"Invite by email\")\n                .action(\"Send\", move |v, _, cx| update(&went, cx, |s| *s = v.clone())),\n        )\n        .child(label(format!(\"Sent: {value}\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "VanishingPlaceholderInput",
+  "summary": "Placeholders take turns, sent text floats away",
+  "code": "fn vanishing(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .w(px(420.0))\n        .child(VanishingPlaceholderInput::new(\n            \"ask\",\n            [\n                \"Ask me anything\",\n                \"How do springs work?\",\n                \"Draft a release note\",\n                \"Explain this error\",\n            ],\n        ))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "Field",
+  "summary": "Label, required mark, hint and error",
+  "code": "fn field(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(\n            Field::new(\"user\", \"Username\")\n                .required()\n                .hint(\"Letters and numbers\")\n                .child(TextField::new(\"user-in\").placeholder(\"ada\")),\n        )\n        .child(\n            Field::new(\"code\", \"Invite code\")\n                .error(Some(\"This code has expired\"))\n                .child(TextField::new(\"code-in\").placeholder(\"XXXX\")),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "Fieldset",
+  "summary": "A titled box of related fields",
+  "code": "fn fieldset(_: &mut Window, _: &mut App) -> AnyElement {\n    narrow()\n        .child(\n            Fieldset::new(\"Shipping address\")\n                .description(\"Where the parcel goes\")\n                .child(TextField::new(\"street\").label(\"Street\"))\n                .child(TextField::new(\"city\").label(\"City\")),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "Form",
+  "summary": "Columns with actions underneath",
+  "code": "fn form(window: &mut Window, cx: &mut App) -> AnyElement {\n    let saved = keyed(\"saved\", window, cx, || false);\n    let is_saved = *saved.read(cx);\n    let reset = saved.clone();\n    column()\n        .w(px(480.0))\n        .child(\n            Form::new()\n                .columns(2)\n                .child(TextField::new(\"first\").label(\"First name\"))\n                .child(TextField::new(\"last\").label(\"Last name\"))\n                .child(TextField::new(\"mail\").label(\"Email\"))\n                .action(\n                    Button::new(\"reset\")\n                        .label(\"Reset\")\n                        .on_click(move |_, _, cx| update(&reset, cx, |s| *s = false)),\n                )\n                .action(\n                    Button::new(\"save\")\n                        .label(\"Save\")\n                        .on_click(move |_, _, cx| update(&saved, cx, |s| *s = true)),\n                ),\n        )\n        .when(is_saved, |d| d.child(label(\"Saved\", cx)))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "FileDropzone",
+  "summary": "Drop or browse",
+  "code": "fn dropzone(window: &mut Window, cx: &mut App) -> AnyElement {\n    let dropped = keyed(\"dropped\", window, cx, Vec::<PathBuf>::new);\n    let items: Vec<FileItem> = dropped\n        .read(cx)\n        .iter()\n        .map(|path| {\n            let name = path.file_name().unwrap_or_default().to_string_lossy();\n            let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);\n            FileItem::new(name.to_string(), size)\n        })\n        .collect();\n    let remove = dropped.clone();\n    column()\n        .w(px(420.0))\n        .child(\n            FileDropzone::new(\"any\").on_files(move |paths, _, cx| {\n                update(&dropped, cx, |list| list.extend(paths.iter().cloned()))\n            }),\n        )\n        .child(FileList::new(\"chosen\", items).on_remove(move |i, _, cx| {\n            let i = *i;\n            update(&remove, cx, |list| {\n                if i < list.len() {\n                    list.remove(i);\n                }\n            })\n        }))\n        .child(\n            FileDropzone::new(\"images\")\n                .title(\"One picture\")\n                .accept([\"png\", \"jpg\"])\n                .single(),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "FileList",
+  "summary": "Progress per file",
+  "code": "fn file_list(window: &mut Window, cx: &mut App) -> AnyElement {\n    let progress = keyed(\"progress\", window, cx, || 0.3_f32);\n    let value = *progress.read(cx);\n    column()\n        .w(px(420.0))\n        .child(FileList::new(\n            \"list\",\n            vec![\n                FileItem::new(\"report.pdf\", 482_000),\n                FileItem::new(\"holiday.mp4\", 38_000_000).progress(value),\n                FileItem::new(\"broken.zip\", 1_200).failed(),\n            ],\n        ))\n        .child(\n            Button::new(\"more\")\n                .label(\"Advance upload\")\n                .on_click(move |_, _, cx| {\n                    update(&progress, cx, |p| {\n                        *p = if *p >= 1.0 { 0.0 } else { (*p + 0.25).min(1.0) }\n                    })\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "SignaturePad",
+  "summary": "Sign with the mouse",
+  "code": "fn signature(window: &mut Window, cx: &mut App) -> AnyElement {\n    let count = keyed(\"strokes\", window, cx, || 0_usize);\n    let strokes = *count.read(cx);\n    column()\n        .w(px(420.0))\n        .child(SignaturePad::new(\"sign\").on_change(move |s, _, cx| {\n            let n = s.len();\n            update(&count, cx, |c| *c = n)\n        }))\n        .child(label(format!(\"{strokes} strokes\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "ColorPicker",
+  "summary": "Square, hue bar, hex and presets",
+  "code": "fn color_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let start = cx.theme().accent;\n    let color = keyed(\"color\", window, cx, move || start);\n    let value = *color.read(cx);\n    let presets: Vec<Hsla> = (0..8).map(|i| cx.theme().series(i)).collect();\n    row()\n        .items_start()\n        .gap_6()\n        .child(\n            ColorPicker::new(\"pick\")\n                .presets(presets)\n                .on_change(move |c, _, cx| update(&color, cx, |s| *s = *c)),\n        )\n        .child(\n            column()\n                .child(div().size(px(96.0)).rounded(px(14.0)).bg(value))\n                .child(label(to_hex(value), cx)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "ColorSwatches",
+  "summary": "Dots with a spring ring",
+  "code": "fn swatches(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"chosen\", window, cx, || 0_usize);\n    let selected = *chosen.read(cx);\n    let colors: Vec<Hsla> = (0..8).map(|i| cx.theme().series(i)).collect();\n    row()\n        .child(\n            ColorSwatches::new(\"dots\", colors)\n                .selected(Some(selected))\n                .on_change(move |i, _, cx| {\n                    let i = *i;\n                    update(&chosen, cx, |s| *s = i)\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "Select",
+  "summary": "Slides open, arrows and enter work",
+  "code": "fn select(window: &mut Window, cx: &mut App) -> AnyElement {\n    let fruit = keyed(\"fruit\", window, cx, || None::<usize>);\n    let role = keyed(\"role\", window, cx, || Some(1_usize));\n    let (fruit_now, role_now) = (*fruit.read(cx), *role.read(cx));\n    row()\n        .items_start()\n        .child(\n            Select::new(\n                \"fruit\",\n                [\n                    \"Apple\", \"Banana\", \"Cherry\", \"Grape\", \"Mango\", \"Orange\", \"Peach\", \"Pear\", \"Plum\",\n                ],\n            )\n            .label(\"Fruit\")\n            .placeholder(\"Pick a fruit\")\n            .selected(fruit_now)\n            .on_change(move |i, _, cx| {\n                let i = *i;\n                update(&fruit, cx, |s| *s = Some(i))\n            }),\n        )\n        .child(\n            Select::new(\n                \"role\",\n                [\n                    SelectOption::new(\"Owner\").icon(\"key\").detail(\"all\"),\n                    SelectOption::new(\"Editor\").icon(\"pencil\").detail(\"write\"),\n                    SelectOption::new(\"Viewer\").icon(\"eye\").detail(\"read\"),\n                    SelectOption::new(\"Billing\").icon(\"wallet\").disabled(),\n                ],\n            )\n            .label(\"Role\")\n            .selected(role_now)\n            .on_change(move |i, _, cx| {\n                let i = *i;\n                update(&role, cx, |s| *s = Some(i))\n            }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "MultiSelect",
+  "summary": "Choices become chips",
+  "code": "fn multi_select(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"chosen\", window, cx, || vec![0_usize, 2]);\n    let now = chosen.read(cx).clone();\n    column()\n        .child(\n            MultiSelect::new(\n                \"langs\",\n                [\"Rust\", \"TypeScript\", \"Python\", \"Go\", \"Swift\", \"Kotlin\", \"Zig\"],\n            )\n            .selected(now)\n            .on_change(move |v, _, cx| {\n                let v = v.clone();\n                update(&chosen, cx, |s| *s = v)\n            }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "Combobox",
+  "summary": "Filters while you type (autocomplete)",
+  "code": "fn combobox(window: &mut Window, cx: &mut App) -> AnyElement {\n    let typed = keyed(\"typed\", window, cx, SharedString::default);\n    let now = typed.read(cx).clone();\n    column()\n        .child(\n            Combobox::new(\n                \"country\",\n                [\n                    \"Algeria\",\n                    \"Argentina\",\n                    \"Australia\",\n                    \"Austria\",\n                    \"Belgium\",\n                    \"Brazil\",\n                    \"Canada\",\n                    \"Denmark\",\n                    \"Egypt\",\n                    \"France\",\n                    \"Germany\",\n                    \"India\",\n                    \"Japan\",\n                    \"Mexico\",\n                    \"Morocco\",\n                    \"Norway\",\n                    \"Portugal\",\n                    \"Spain\",\n                    \"Tunisia\",\n                ],\n            )\n            .placeholder(\"Country\")\n            .on_input(move |v, _, cx| {\n                let v = v.clone();\n                update(&typed, cx, |s| *s = v)\n            }),\n        )\n        .child(label(format!(\"Typed: {now}\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "ListBox",
+  "summary": "An open list, single or multiple",
+  "code": "fn list_box(window: &mut Window, cx: &mut App) -> AnyElement {\n    let one = keyed(\"one\", window, cx, || vec![0_usize]);\n    let many = keyed(\"many\", window, cx, || vec![1_usize, 2]);\n    let (one_now, many_now) = (one.read(cx).clone(), many.read(cx).clone());\n    let days = [\n        \"Monday\",\n        \"Tuesday\",\n        \"Wednesday\",\n        \"Thursday\",\n        \"Friday\",\n        \"Saturday\",\n        \"Sunday\",\n    ];\n    row()\n        .items_start()\n        .child(\n            ListBox::new(\"single\", days)\n                .selected(one_now)\n                .on_change(move |v, _, cx| {\n                    let v = v.clone();\n                    update(&one, cx, |s| *s = v)\n                }),\n        )\n        .child(\n            ListBox::new(\"multi\", days)\n                .multiple()\n                .selected(many_now)\n                .on_change(move |v, _, cx| {\n                    let v = v.clone();\n                    update(&many, cx, |s| *s = v)\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "Cascader",
+  "summary": "One column per level",
+  "code": "fn cascader(window: &mut Window, cx: &mut App) -> AnyElement {\n    let path = keyed(\"path\", window, cx, Vec::<usize>::new);\n    let now = path.read(cx).clone();\n    let nodes = vec![\n        CascadeNode::new(\"Europe\")\n            .child(CascadeNode::new(\"France\").leaves([\"Paris\", \"Lyon\", \"Nice\"]))\n            .child(CascadeNode::new(\"Spain\").leaves([\"Madrid\", \"Seville\"])),\n        CascadeNode::new(\"Africa\")\n            .child(CascadeNode::new(\"Tunisia\").leaves([\"Tunis\", \"Sfax\", \"Sousse\"]))\n            .child(CascadeNode::new(\"Egypt\").leaves([\"Cairo\", \"Luxor\"])),\n        CascadeNode::new(\"Antarctica\"),\n    ];\n    column()\n        .child(\n            Cascader::new(\"place\", nodes)\n                .placeholder(\"Pick a city\")\n                .selected(now)\n                .on_change(move |v, _, cx| {\n                    let v = v.clone();\n                    update(&path, cx, |s| *s = v)\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "TreeSelect",
+  "summary": "A collapsible tree in a dropdown",
+  "code": "fn tree_select(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"node\", window, cx, || None::<SharedString>);\n    let now = chosen.read(cx).clone();\n    let items = vec![\n        TreeItem::new(\"src\", \"src\")\n            .icon(\"folder\")\n            .child(\n                TreeItem::new(\"ui\", \"components\")\n                    .icon(\"folder\")\n                    .child(TreeItem::new(\"button\", \"button.rs\").icon(\"file\"))\n                    .child(TreeItem::new(\"inputs\", \"inputs.rs\").icon(\"file\")),\n            )\n            .child(TreeItem::new(\"lib\", \"lib.rs\").icon(\"file\")),\n        TreeItem::new(\"docs\", \"docs\")\n            .icon(\"folder\")\n            .child(TreeItem::new(\"catalog\", \"CATALOG.md\").icon(\"file-text\")),\n        TreeItem::new(\"cargo\", \"Cargo.toml\").icon(\"file\"),\n    ];\n    column()\n        .child(\n            TreeSelect::new(\"files\", items)\n                .default_expanded([\"src\"])\n                .placeholder(\"Pick a file\")\n                .selected(now)\n                .on_change(move |v, _, cx| {\n                    let v = v.clone();\n                    update(&chosen, cx, |s| *s = Some(v))\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "Transfer",
+  "summary": "Move items between two lists",
+  "code": "fn transfer(window: &mut Window, cx: &mut App) -> AnyElement {\n    let target = keyed(\"target\", window, cx, || vec![3_usize]);\n    let now = target.read(cx).clone();\n    column()\n        .child(label(\"Click to mark, double click to move\", cx))\n        .child(\n            Transfer::new(\n                \"perms\",\n                [\n                    \"Read\", \"Write\", \"Comment\", \"Share\", \"Export\", \"Delete\", \"Invite\", \"Billing\",\n                ],\n            )\n            .target(now)\n            .on_change(move |v, _, cx| {\n                let v = v.clone();\n                update(&target, cx, |s| *s = v)\n            }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "Mentions",
+  "summary": "Type @ for names",
+  "code": "fn mentions(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .child(Mentions::new(\n            \"who\",\n            [\"ada\", \"grace\", \"linus\", \"margaret\", \"alan\", \"barbara\"],\n        ))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "IconPicker",
+  "summary": "Groups and search over every icon",
+  "code": "fn icon_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"icon\", window, cx, || Some(SharedString::from(\"rocket\")));\n    let now = chosen.read(cx).clone();\n    let name = now.clone().unwrap_or_default();\n    row()\n        .child(IconPicker::new(\"pick\").selected(now).on_change(move |v, _, cx| {\n            let v = v.clone();\n            update(&chosen, cx, |s| *s = Some(v))\n        }))\n        .child(label(name, cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "EmojiPicker",
+  "summary": "Tabs with a gliding underline",
+  "code": "fn emoji_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"emoji\", window, cx, || None::<SharedString>);\n    let now = chosen.read(cx).clone();\n    row()\n        .child(EmojiPicker::new(\"pick\").selected(now).on_change(move |v, _, cx| {\n            let v = v.clone();\n            update(&chosen, cx, |s| *s = Some(v))\n        }))\n        .child(label(\"Choose a reaction\", cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "Calendar",
+  "summary": "A month with marks and limits",
+  "code": "fn calendar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let today = Date::today(0);\n    let picked = keyed(\"picked\", window, cx, || Some(today));\n    let value = *picked.read(cx);\n    row()\n        .items_start()\n        .child(\n            Calendar::new(\"dt-calendar\")\n                .selected(value)\n                .marks(vec![today.add_days(2), today.add_days(5), today.add_days(11)])\n                .min(today.add_days(-40))\n                .on_select(move |d, _, cx| update(&picked, cx, |p| *p = Some(*d))),\n        )\n        .child(label(value.map(Date::format).unwrap_or_default(), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "DatePicker",
+  "summary": "A field that opens a calendar",
+  "code": "fn date_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, || None::<Date>);\n    let value = *picked.read(cx);\n    row()\n        .child(\n            DatePicker::new(\"dt-date\")\n                .value(value)\n                .on_change(move |d, _, cx| update(&picked, cx, |p| *p = Some(*d))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "DateRangePicker",
+  "summary": "Two months, two clicks",
+  "code": "fn range_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"range\", window, cx, DateRange::default);\n    let value = *picked.read(cx);\n    row()\n        .child(\n            DateRangePicker::new(\"dt-range\")\n                .value(value)\n                .on_change(move |r, _, cx| update(&picked, cx, |p| *p = *r)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "MonthPicker",
+  "summary": "Twelve months",
+  "code": "fn month_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"month\", window, cx, || None::<(i32, u32)>);\n    let value = *picked.read(cx);\n    row()\n        .child(\n            MonthPicker::new(\"dt-month\")\n                .value(value)\n                .on_change(move |m, _, cx| update(&picked, cx, |p| *p = Some(*m))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "YearPicker",
+  "summary": "Twelve years at a time",
+  "code": "fn year_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"year\", window, cx, || None::<i32>);\n    let value = *picked.read(cx);\n    row()\n        .child(\n            YearPicker::new(\"dt-year\")\n                .value(value)\n                .on_change(move |y, _, cx| update(&picked, cx, |p| *p = Some(*y))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "TimePicker",
+  "summary": "Scrolling wheels",
+  "code": "fn time_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let time = keyed(\"time\", window, cx, || Time::new(9, 30));\n    let value = *time.read(cx);\n    row()\n        .child(\n            TimePicker::new(\"dt-time\")\n                .value(value)\n                .minute_step(5)\n                .on_change(move |v, _, cx| update(&time, cx, |t| *t = *v)),\n        )\n        .child(label(value.format(), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "DateTimeField",
+  "summary": "Click a part, type or use arrows",
+  "code": "fn field(window: &mut Window, cx: &mut App) -> AnyElement {\n    let state = keyed(\"field\", window, cx, || (Date::today(0), Time::new(14, 0)));\n    let (date, time) = *state.read(cx);\n    row()\n        .child(\n            DateTimeField::new(\"dt-field\", date, time)\n                .on_change(move |v, _, cx| update(&state, cx, |s| *s = *v)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "MiniCalendar",
+  "summary": "A week strip",
+  "code": "fn mini(window: &mut Window, cx: &mut App) -> AnyElement {\n    let today = Date::today(0);\n    let picked = keyed(\"mini\", window, cx, || today);\n    let value = *picked.read(cx);\n    row()\n        .child(\n            MiniCalendar::new(\"dt-mini\", value)\n                .marks(vec![today, today.add_days(3)])\n                .on_select(move |d, _, cx| update(&picked, cx, |p| *p = *d)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "ActivityHeatmap",
+  "summary": "A year of activity",
+  "code": "fn heatmap(_: &mut Window, _: &mut App) -> AnyElement {\n    // Made-up but steady counts.\n    let values: Vec<u32> = (0..364u32)\n        .map(|i| {\n            let noise = i.wrapping_mul(2_654_435_761) >> 27;\n            if noise < 11 { 0 } else { noise - 10 }\n        })\n        .collect();\n    div()\n        .child(ActivityHeatmap::new(\"dt-heat\", Date::today(0), values))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "AgendaList",
+  "summary": "Upcoming items by day",
+  "code": "fn agenda(_: &mut Window, _: &mut App) -> AnyElement {\n    let today = Date::today(0);\n    let items = vec![\n        AgendaItem::new(today, Time::new(9, 30), \"Stand up\").detail(\"Team room\"),\n        AgendaItem::new(today, Time::new(14, 0), \"Design review\").tone(Tone::Info),\n        AgendaItem::new(today.add_days(1), Time::new(11, 0), \"Release\").tone(Tone::Success),\n        AgendaItem::new(today.add_days(4), Time::new(16, 30), \"Invoices due\").tone(Tone::Warning),\n    ];\n    column()\n        .w(px(420.0))\n        .child(AgendaList::new(\"dt-agenda\", items))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "Countdown",
+  "summary": "Time left",
+  "code": "fn countdown(window: &mut Window, cx: &mut App) -> AnyElement {\n    let target = keyed(\"target\", window, cx, || {\n        SystemTime::now() + Duration::from_secs(2 * 86_400 + 5 * 3600 + 90)\n    });\n    let target = *target.read(cx);\n    row()\n        .child(Countdown::new(\"dt-countdown\", target))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Date and time",
+  "name": "Clock",
+  "summary": "Analog and digital, in UTC",
+  "code": "fn clock(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .gap_8()\n        .child(Clock::new(\"dt-analog\"))\n        .child(Clock::new(\"dt-digital\").digital(true))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Card",
+  "summary": "A surface that lifts under the pointer",
+  "code": "fn card(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (variant, variants) = choice(\n        \"variant\",\n        [\"Outlined\", \"Elevated\", \"Soft\", \"Ghost\"],\n        0,\n        window,\n        cx,\n    );\n    let variant = [\n        CardVariant::Outlined,\n        CardVariant::Elevated,\n        CardVariant::Soft,\n        CardVariant::Ghost,\n    ][variant];\n    let (tinted, tints) = toggle(\"tinted\", \"Tinted\", false, window, cx);\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 0, window, cx);\n    let (corner, corners) = choice(\"corner\", [\"Sharp\", \"Round\", \"Rounder\"], 1, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let styled = move |card: Card, ix: usize| {\n        let card = card\n            .width(240.0)\n            .variant(variant)\n            .radius([2.0, 14.0, 24.0][corner])\n            .motion(motion)\n            .index(ix, 3);\n        if tinted { card.tone(TONES[tone]) } else { card }\n    };\n    column()\n        .child(row().child(variants).child(corners))\n        .child(row().child(tints).child(tones))\n        .child(motions)\n        .child(\n            row()\n                .items_start()\n                .child(styled(\n                    Card::new(\"plain\")\n                        .title(\"Plain card\")\n                        .subtitle(\"Title, body and footer\")\n                        .child(\"A quiet surface.\")\n                        .footer(\"Updated today\"),\n                    0,\n                ))\n                .child(styled(\n                    Card::new(\"hover\")\n                        .title(\"Hover me\")\n                        .subtitle(\"Lifts and glows\")\n                        .action(Icon::new(\"arrow-up-right\"))\n                        .on_click(|_, _, _| {})\n                        .child(\"The whole card is clickable.\"),\n                    1,\n                ))\n                .child(styled(\n                    Card::new(\"third\").title(\"Third\").child(\"Cards arrive in turn.\"),\n                    2,\n                )),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Panel",
+  "summary": "Header bar with a foldable body",
+  "code": "fn panel(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .child(motions)\n        .child(\n            Panel::new(\"p1\", \"Build settings\")\n                .icon(\"settings\")\n                .collapsible()\n                .motion(motion)\n                .child(LOREM),\n        )\n        .child(\n            Panel::new(\"p2\", \"Always open\")\n                .motion(motion.delay(motion.delay_ms + motion.stagger_ms))\n                .child(\"This one does not fold.\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Stack",
+  "summary": "Even gaps in one direction",
+  "code": "fn stack(_window: &mut Window, cx: &mut App) -> AnyElement {\n    column()\n        .child(label(\"horizontal, spread\", cx))\n        .child(\n            Stack::horizontal()\n                .between()\n                .child(block(\"One\", 36.0, cx))\n                .child(block(\"Two\", 36.0, cx))\n                .child(block(\"Three\", 36.0, cx)),\n        )\n        .child(label(\"vertical\", cx))\n        .child(\n            Stack::vertical()\n                .gap(6.0)\n                .align(StackAlign::Start)\n                .child(block(\"First\", 28.0, cx))\n                .child(block(\"Second, a little longer\", 28.0, cx)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Grid",
+  "summary": "Equal columns",
+  "code": "fn grid(_window: &mut Window, cx: &mut App) -> AnyElement {\n    let mut grid = Grid::new(4).gap(8.0);\n    for n in 1..=8 {\n        grid = grid.child(block(n.to_string(), 48.0, cx));\n    }\n    grid.into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "BentoGrid",
+  "summary": "Tiles of mixed sizes that light up",
+  "code": "fn bento(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (gap, gaps) = choice(\"gap\", [\"Tight\", \"Normal\", \"Airy\"], 1, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let grid = BentoGrid::new(\"bento\")\n        .gap([6.0, 12.0, 22.0][gap])\n        .motion(motion)\n        .cell(\n            BentoCell::new(\"Fast by default\")\n                .icon(\"zap\")\n                .description(\"Drawn on the GPU every frame\")\n                .span(2, 1),\n        )\n        .cell(\n            BentoCell::new(\"Themes\")\n                .icon(\"palette\")\n                .description(\"Six accents\")\n                .span(1, 2),\n        )\n        .cell(BentoCell::new(\"Keyboard\").icon(\"keyboard\"))\n        .cell(BentoCell::new(\"Motion\").icon(\"sparkles\").description(\"Springs\"));\n    column().child(gaps).child(motions).child(grid).into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Masonry",
+  "summary": "Unequal blocks balanced across columns",
+  "code": "fn masonry(_window: &mut Window, cx: &mut App) -> AnyElement {\n    let mut masonry = Masonry::new(4).gap(8.0);\n    for (ix, height) in [90.0, 50.0, 130.0, 70.0, 60.0, 110.0, 50.0, 80.0]\n        .into_iter()\n        .enumerate()\n    {\n        masonry = masonry.item(height, block((ix + 1).to_string(), height, cx));\n    }\n    masonry.into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Divider",
+  "summary": "Plain, dashed, labelled and fading",
+  "code": "fn divider(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (weight, weights) = choice(\"weight\", [\"1 px\", \"2 px\", \"4 px\"], 0, window, cx);\n    let (tinted, tints) = toggle(\"tinted\", \"Accent\", false, window, cx);\n    let styled = move |line: Divider| {\n        let line = line.thickness([1.0, 2.0, 4.0][weight]);\n        if tinted { line.tone(Tone::Accent) } else { line }\n    };\n    column()\n        .child(row().child(weights).child(tints))\n        .child(styled(Divider::horizontal()))\n        .child(styled(Divider::horizontal().dashed()))\n        .child(styled(Divider::horizontal().label(\"OR\")))\n        .child(styled(Divider::horizontal().fade().label(\"fading\")))\n        .child(\n            row()\n                .h(px(28.0))\n                .child(\"Left\")\n                .child(styled(Divider::vertical()))\n                .child(\"Right\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "AspectRatio",
+  "summary": "Height follows width",
+  "code": "fn aspect(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .items_start()\n        .child(\n            div()\n                .w(px(240.0))\n                .child(AspectRatio::new(16.0 / 9.0).child(block(\"16:9\", 135.0, cx))),\n        )\n        .child(\n            div()\n                .w(px(135.0))\n                .child(AspectRatio::new(1.0).child(block(\"1:1\", 135.0, cx))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "ScrollView",
+  "summary": "A scrollbar you can restyle while you scroll",
+  "code": "fn scroll_view(window: &mut Window, cx: &mut App) -> AnyElement {\n    const COLOURS: [&str; 5] = [\"Theme\", \"Accent\", \"Success\", \"Warning\", \"Danger\"];\n    const TONE_OF: [Tone; 4] = [Tone::Accent, Tone::Success, Tone::Warning, Tone::Danger];\n    let (width, widths) = slider(\"width\", \"Width\", (3.0, 20.0), 8.0, window, cx);\n    let (hover, hovers) = slider(\"hover\", \"Hover width\", (3.0, 24.0), 12.0, window, cx);\n    let (radius, radii) = slider(\"radius\", \"Radius\", (0.0, 12.0), 12.0, window, cx);\n    let (inset, insets) = slider(\"inset\", \"Inset\", (0.0, 10.0), 2.0, window, cx);\n    let (thumb, thumbs) = choice(\"thumb\", COLOURS, 0, window, cx);\n    let (lit, lits) = choice(\"lit\", COLOURS, 1, window, cx);\n    let (track, tracks) = toggle(\"track\", \"Track\", true, window, cx);\n    let (on_hover, visibility) = toggle(\"on-hover\", \"Show on hover only\", false, window, cx);\n\n    let t = cx.theme().clone();\n    let mut style = ScrollbarStyle::default()\n        .width(width)\n        .hover_width(hover)\n        .radius(radius)\n        .inset(inset)\n        .visibility(if on_hover {\n            ScrollbarVisibility::Hover\n        } else {\n            ScrollbarVisibility::Always\n        });\n    if thumb > 0 {\n        style = style.thumb(t.tone(TONE_OF[thumb - 1]).opacity(0.7));\n    }\n    if lit > 0 {\n        style = style.thumb_hover(t.tone(TONE_OF[lit - 1]));\n    }\n    if track {\n        style = style.track(t.surface_raised);\n    }\n\n    column()\n        .child(row().child(widths).child(hovers).child(radii).child(insets))\n        .child(row().child(label(\"Thumb\", cx)).child(thumbs))\n        .child(row().child(label(\"Thumb hover\", cx)).child(lits))\n        .child(row().child(tracks).child(visibility))\n        .child(\n            div()\n                .w(px(320.0))\n                .rounded(px(t.radius))\n                .border_1()\n                .border_color(t.border)\n                .child(\n                    ScrollView::new(\"view\")\n                        .height(220.0)\n                        .style(style)\n                        .children(rows(cx)),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "ScrollArea",
+  "summary": "A slim thumb that widens on hover",
+  "code": "fn scroll_area(_window: &mut Window, cx: &mut App) -> AnyElement {\n    div()\n        .w(px(280.0))\n        .child(ScrollArea::new(\"area\").height(180.0).children(rows(cx)))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "ScrollShadow",
+  "summary": "Edge fades while there is more",
+  "code": "fn scroll_shadow(_window: &mut Window, cx: &mut App) -> AnyElement {\n    div()\n        .w(px(280.0))\n        .child(ScrollShadow::new(\"shadowed\").height(180.0).children(rows(cx)))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Splitter",
+  "summary": "Drag the bar; double click to reset",
+  "code": "fn splitter(_window: &mut Window, cx: &mut App) -> AnyElement {\n    column()\n        .child(\n            Splitter::new(\"across\")\n                .height(160.0)\n                .initial(0.35)\n                .first(div().p_3().child(\"Sidebar\"))\n                .second(div().p_3().child(\"Content\")),\n        )\n        .child(label(\"vertical\", cx))\n        .child(\n            Splitter::new(\"down\")\n                .vertical()\n                .height(180.0)\n                .first(div().p_3().child(\"Editor\"))\n                .second(div().p_3().child(\"Terminal\")),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Resizable",
+  "summary": "Pull the corner",
+  "code": "fn resizable(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    Resizable::new(\"box\")\n        .initial(300.0, 160.0)\n        .max(700.0, 360.0)\n        .child(div().p_3().child(LOREM))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Accordion",
+  "summary": "Rows that unfold smoothly",
+  "code": "fn accordion(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (separated, separates) = toggle(\"separated\", \"Separated\", false, window, cx);\n    let (compact, compacts) = toggle(\"compact\", \"Compact\", false, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let list = Accordion::new(\"faq\")\n        .separated(separated)\n        .compact(compact)\n        .motion(motion)\n        .default_open(0)\n        .item(\n            AccordionItem::new(\"What is Glint?\")\n                .icon(\"sparkles\")\n                .child(\"Animated components for GPUI.\"),\n        )\n        .item(\n            AccordionItem::new(\"How does it open so smoothly?\")\n                .icon(\"waves-horizontal\")\n                .description(\"Height is measured, then sprung\")\n                .child(LOREM),\n        )\n        .item(\n            AccordionItem::new(\"Can it nest?\").icon(\"layers\").child(\n                Accordion::new(\"inner\")\n                    .multiple()\n                    .item(AccordionItem::new(\"First inside\").child(\"Yes.\"))\n                    .item(AccordionItem::new(\"Second inside\").child(LOREM)),\n            ),\n        );\n    column()\n        .child(row().child(separates).child(compacts))\n        .child(motions)\n        .child(list)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Collapsible",
+  "summary": "Any content, opened and closed",
+  "code": "fn collapsible(window: &mut Window, cx: &mut App) -> AnyElement {\n    let open = keyed(\"open\", window, cx, || false);\n    let value = *open.read(cx);\n    column()\n        .items_start()\n        .child(\n            Button::new(\"toggle\")\n                .label(if value { \"Hide details\" } else { \"Show details\" })\n                .variant(ButtonVariant::Outline)\n                .on_click(move |_, _, cx| update(&open, cx, |o| *o = !*o)),\n        )\n        .child(\n            Collapsible::new(\"details\")\n                .open(value)\n                .child(block(\"Details\", 60.0, cx))\n                .child(div().pt_2().child(LOREM)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "Spoiler",
+  "summary": "Show more, show less",
+  "code": "fn spoiler(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    Spoiler::new(\"more\")\n        .max_height(56.0)\n        .child(LOREM)\n        .child(LOREM)\n        .child(LOREM)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "DeviceFrame",
+  "summary": "A phone and a browser window",
+  "code": "fn device(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .items_start()\n        .gap_6()\n        .child(\n            DeviceFrame::phone().size(220.0, 420.0).child(\n                column()\n                    .p_3()\n                    .child(block(\"Header\", 40.0, cx))\n                    .child(block(\"Card\", 110.0, cx))\n                    .child(block(\"Card\", 110.0, cx)),\n            ),\n        )\n        .child(\n            DeviceFrame::browser(\"glint.local/preview\")\n                .size(420.0, 260.0)\n                .child(column().p_3().child(block(\"Page\", 180.0, cx))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Tabs",
+  "summary": "A marker that slides: underline or pill",
+  "code": "fn tabs(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (line, set_line) = index(\"line\", 0, window, cx);\n    let (pill, set_pill) = index(\"pill\", 1, window, cx);\n    column()\n        .child(\n            Tabs::new(\"underline\")\n                .tab(Tab::new(\"Overview\").icon(\"house\"))\n                .tab(Tab::new(\"Activity\").badge(\"12\"))\n                .tab(\"Settings\")\n                .selected(line)\n                .on_change(set_line),\n        )\n        .child(motion::enter(\n            (\"panel\", line),\n            (0.0, 8.0),\n            motion::BASE,\n            div().child([\"The overview panel.\", \"Twelve new events.\", \"Your settings.\"][line.min(2)]),\n        ))\n        .child(\n            Tabs::new(\"pills\")\n                .variant(TabsVariant::Pill)\n                .tab(\"Day\")\n                .tab(\"Week\")\n                .tab(\"Month\")\n                .tab(\"Year\")\n                .selected(pill)\n                .on_change(set_pill),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Breadcrumbs",
+  "summary": "Long paths fold into a menu",
+  "code": "fn breadcrumbs(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (picked, set) = index(\"picked\", 5, window, cx);\n    let names = [\"Home\", \"Projects\", \"Glint\", \"Crates\", \"Components\", \"Navigation\"];\n    let mut crumbs = Breadcrumbs::new(\"crumbs\").max(4).on_select(set);\n    for name in names.into_iter().take(picked + 1) {\n        crumbs = crumbs.item(name);\n    }\n    let reset = keyed(\"picked\", window, cx, || 5usize);\n    column()\n        .child(crumbs)\n        .child(\n            div()\n                .id(\"reset\")\n                .cursor_pointer()\n                .child(label(\"Show the full path again\", cx))\n                .on_click(move |_, _, cx| update(&reset, cx, |s| *s = 5)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Pagination",
+  "summary": "A pill that follows the current page",
+  "code": "fn pagination(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (page, set) = index(\"page\", 1, window, cx);\n    Pagination::new(\"pages\")\n        .page(page)\n        .total(20)\n        .on_change(set)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Steps",
+  "summary": "The line fills as you move on",
+  "code": "fn steps(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (at, set) = index(\"at\", 1, window, cx);\n    let (down, set_down) = index(\"down\", 2, window, cx);\n    column()\n        .gap(px(24.0))\n        .child(\n            Steps::new(\"across\")\n                .step_with(\"Account\", \"Your details\")\n                .step_with(\"Shop\", \"Name and logo\")\n                .step_with(\"Payment\", \"How you are paid\")\n                .step(\"Done\")\n                .current(at)\n                .on_change(set),\n        )\n        .child(\n            Steps::new(\"down\")\n                .vertical()\n                .step_with(\"Ordered\", \"Monday\")\n                .step_with(\"Printed\", \"Tuesday\")\n                .step_with(\"Shipped\", \"Today\")\n                .step(\"Delivered\")\n                .current(down)\n                .on_change(set_down),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Sidebar",
+  "summary": "Narrows to icons; the highlight glides",
+  "code": "fn sidebar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (at, set) = index(\"at\", 0, window, cx);\n    let folded = keyed(\"folded\", window, cx, || false);\n    let collapsed = *folded.read(cx);\n    let t = cx.theme().clone();\n    div()\n        .h(px(380.0))\n        .flex()\n        .rounded(px(t.radius))\n        .border_1()\n        .border_color(t.border)\n        .overflow_hidden()\n        .child(\n            Sidebar::new(\"side\")\n                .title(\"Workspace\")\n                .item(NavItem::new(\"house\", \"Home\").section(\"MAIN\"))\n                .item(NavItem::new(\"inbox\", \"Inbox\").badge(\"4\"))\n                .item(NavItem::new(\"calendar\", \"Calendar\"))\n                .item(NavItem::new(\"folder\", \"Projects\").section(\"LIBRARY\"))\n                .item(NavItem::new(\"image\", \"Media\"))\n                .item(NavItem::new(\"settings\", \"Settings\"))\n                .selected(at)\n                .collapsed(collapsed)\n                .on_select(set)\n                .on_toggle(move |v, _, cx| {\n                    let v = *v;\n                    update(&folded, cx, |s| *s = v)\n                }),\n        )\n        .child(div().flex_1().p_4().text_color(t.fg_muted).child(\"Page content\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Navbar",
+  "summary": "Brand, links and actions",
+  "code": "fn navbar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (at, set) = index(\"at\", 0, window, cx);\n    Navbar::new(\"top\")\n        .brand(\"Glint\")\n        .link(\"Components\")\n        .link(\"Themes\")\n        .link(\"Docs\")\n        .selected(at)\n        .on_change(set)\n        .child(Icon::new(\"search\"))\n        .child(Icon::new(\"bell\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "FloatingDock",
+  "summary": "Icons swell under the pointer",
+  "code": "fn dock(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .justify_center()\n        .pt(px(16.0))\n        .child(\n            FloatingDock::new(\"dock\")\n                .item(\"house\", \"Home\")\n                .item(\"search\", \"Search\")\n                .item(\"mail\", \"Mail\")\n                .item(\"calendar\", \"Calendar\")\n                .item(\"image\", \"Photos\")\n                .item(\"terminal\", \"Terminal\")\n                .item(\"settings\", \"Settings\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Menubar",
+  "summary": "Point along the bar to switch menus",
+  "code": "fn menubar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"chosen\", window, cx, || SharedString::from(\"Nothing yet\"));\n    let item = |name: &'static str, keys: &'static str| {\n        let chosen = chosen.clone();\n        MenuItem::new(name)\n            .shortcut(keys)\n            .on_select(move |_, cx| update(&chosen, cx, |s| *s = name.into()))\n    };\n    let text = chosen.read(cx).clone();\n    column()\n        .child(\n            Menubar::new(\"bar\")\n                .menu(\n                    \"File\",\n                    vec![\n                        item(\"New\", \"Ctrl N\"),\n                        item(\"Open\", \"Ctrl O\"),\n                        MenuItem::separator(),\n                        MenuItem::new(\"Recent\").submenu(vec![item(\"Board one\", \"\"), item(\"Board two\", \"\")]),\n                        item(\"Quit\", \"Alt F4\"),\n                    ],\n                )\n                .menu(\"Edit\", vec![item(\"Undo\", \"Ctrl Z\"), item(\"Redo\", \"Ctrl Y\")])\n                .menu(\n                    \"View\",\n                    vec![item(\"Zoom in\", \"Ctrl +\"), item(\"Zoom out\", \"Ctrl -\")],\n                ),\n        )\n        .child(label(format!(\"Last chosen: {text}\"), cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "TableOfContents",
+  "summary": "A bar beside the current heading",
+  "code": "fn contents(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (at, set) = index(\"at\", 0, window, cx);\n    TableOfContents::new(\"toc\")\n        .entry(\"Introduction\", 0)\n        .entry(\"Installation\", 0)\n        .entry(\"Cargo features\", 1)\n        .entry(\"Theming\", 0)\n        .entry(\"Accent colours\", 1)\n        .entry(\"Motion\", 0)\n        .active(at)\n        .on_select(set)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "BottomNav",
+  "summary": "The tab bar of a phone screen",
+  "code": "fn bottom_nav(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (at, set) = index(\"at\", 0, window, cx);\n    let t = cx.theme().clone();\n    div()\n        .w(px(340.0))\n        .rounded(px(t.radius))\n        .border_1()\n        .border_color(t.border)\n        .child(\n            BottomNav::new(\"phone\")\n                .item(NavItem::new(\"house\", \"Home\"))\n                .item(NavItem::new(\"search\", \"Search\"))\n                .item(NavItem::new(\"bell\", \"Alerts\").badge(\"3\"))\n                .item(NavItem::new(\"user\", \"Me\"))\n                .selected(at)\n                .on_change(set),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Burger",
+  "summary": "Lines that turn into a cross",
+  "code": "fn burger(window: &mut Window, cx: &mut App) -> AnyElement {\n    let open = keyed(\"open\", window, cx, || false);\n    let value = *open.read(cx);\n    row()\n        .child(Burger::new(\"burger\").open(value).on_toggle(move |v, _, cx| {\n            let v = *v;\n            update(&open, cx, |s| *s = v)\n        }))\n        .child(label(if value { \"Open\" } else { \"Closed\" }, cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "BackToTop",
+  "summary": "Scroll the list, then ride back up",
+  "code": "fn back_to_top(window: &mut Window, cx: &mut App) -> AnyElement {\n    let scroll = keyed(\"scroll\", window, cx, ScrollHandle::new).read(cx).clone();\n    let t = cx.theme().clone();\n    let mut list = div()\n        .id(\"list\")\n        .h(px(220.0))\n        .p_3()\n        .flex()\n        .flex_col()\n        .gap_2()\n        .overflow_y_scroll()\n        .track_scroll(&scroll);\n    for n in 1..=40 {\n        list = list.child(div().flex_none().child(format!(\"Row {n}\")));\n    }\n    div()\n        .relative()\n        .rounded(px(t.radius))\n        .border_1()\n        .border_color(t.border)\n        .child(list)\n        .child(BackToTop::new(\"top\", &scroll).threshold(80.0))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Dialog",
+  "summary": "Fades and rises; Escape or a click outside closes",
+  "code": "fn dialog(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (open, state) = flag(\"open\", window, cx);\n    let save = set(&state, false);\n    let cancel = set(&state, false);\n    let (motion, controls) = entrance(window, cx);\n    let (closable, closes) = toggle(\"closable\", \"Close button\", true, window, cx);\n    let mut dialog = Dialog::new(\"dialog\").close_button(closable);\n    if let Some(motion) = motion {\n        dialog = dialog.motion(motion);\n    }\n    column()\n        .child(controls)\n        .child(closes)\n        .child(row().child(opener(\"open-dialog\", \"Edit profile\", &state)))\n        .child(\n            dialog\n                .open(open)\n                .title(\"Edit profile\")\n                .description(\"Changes are saved when you press Save.\")\n                .on_close(set(&state, false))\n                .child(\"Any elements can go here.\")\n                .child(\n                    DropdownMenu::new(\"in-dialog\")\n                        .trigger(trigger(\"role\", \"Menu inside a dialog\"))\n                        .items(vec![MenuItem::new(\"Owner\"), MenuItem::new(\"Member\")]),\n                )\n                .footer(trigger(\"cancel\", \"Cancel\").on_click(move |_, window, cx| cancel(window, cx)))\n                .footer(\n                    Button::new(\"save\")\n                        .label(\"Save\")\n                        .on_click(move |_, window, cx| save(window, cx)),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "AlertDialog",
+  "summary": "A question that has to be answered",
+  "code": "fn alert_dialog(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (open, state) = flag(\"open\", window, cx);\n    let done = set(&state, false);\n    row()\n        .child(opener(\"open-alert\", \"Delete project\", &state))\n        .child(\n            AlertDialog::new(\"alert\")\n                .open(open)\n                .title(\"Delete this project?\")\n                .description(\"Its boards and files are removed. This cannot be undone.\")\n                .confirm_label(\"Delete\")\n                .tone(Tone::Danger)\n                .on_cancel(set(&state, false))\n                .on_confirm(move |window, cx| {\n                    done(window, cx);\n                    say(\"Project deleted\")(window, cx);\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Drawer",
+  "summary": "Slides in from any of four edges",
+  "code": "fn drawer(window: &mut Window, cx: &mut App) -> AnyElement {\n    let side = keyed(\"side\", window, cx, || None::<Side>);\n    let last = keyed(\"last\", window, cx, || Side::Right);\n    let open = side.read(cx).is_some();\n    let shown = *last.read(cx);\n    let mut buttons = row();\n    for (id, text, value) in [\n        (\"left\", \"Left\", Side::Left),\n        (\"right\", \"Right\", Side::Right),\n        (\"top\", \"Top\", Side::Top),\n        (\"bottom\", \"Bottom\", Side::Bottom),\n    ] {\n        let (side, last) = (side.clone(), last.clone());\n        buttons = buttons.child(trigger(id, text).on_click(move |_, _, cx| {\n            update(&last, cx, |s| *s = value);\n            update(&side, cx, |s| *s = Some(value));\n        }));\n    }\n    let size = match shown {\n        Side::Left | Side::Right => 360.0,\n        Side::Top | Side::Bottom => 260.0,\n    };\n    let (motion, controls) = entrance(window, cx);\n    let mut drawer = Drawer::new(\"drawer\");\n    if let Some(motion) = motion {\n        drawer = drawer.motion(motion);\n    }\n    column()\n        .child(controls)\n        .child(buttons)\n        .child(\n            drawer\n                .open(open)\n                .side(shown)\n                .size(size)\n                .title(\"Filters\")\n                .description(\"The page stays where it is behind.\")\n                .on_close(move |_, cx| update(&side, cx, |s| *s = None))\n                .child(\"Put a form or a list here.\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "BottomSheet",
+  "summary": "Drag the handle down to dismiss",
+  "code": "fn bottom_sheet(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (open, state) = flag(\"open\", window, cx);\n    row()\n        .child(opener(\"open-sheet\", \"Share\", &state))\n        .child(\n            BottomSheet::new(\"sheet\")\n                .open(open)\n                .title(\"Share this board\")\n                .on_close(set(&state, false))\n                .child(\"Pull the handle down to close.\")\n                .child(\n                    row()\n                        .child(Button::new(\"copy\").label(\"Copy link\").icon(\"link\"))\n                        .child(trigger(\"mail\", \"Send by mail\").icon(\"mail\")),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Popover",
+  "summary": "A panel attached to its trigger",
+  "code": "fn popover(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, controls) = entrance(window, cx);\n    let mut all = row();\n    for (id, text, placement) in [\n        (\"below\", \"Below\", Placement::BottomStart),\n        (\"above\", \"Above\", Placement::Top),\n        (\"right\", \"Right\", Placement::Right),\n    ] {\n        let mut popover = Popover::new(id);\n        if let Some(motion) = motion {\n            popover = popover.motion(motion);\n        }\n        all = all.child(\n            popover\n                .trigger(trigger(\"trigger\", text))\n                .placement(placement)\n                .content(|close, _, cx| {\n                    column()\n                        .child(\"Dimensions\")\n                        .child(label(\"Width 100%, height auto\", cx))\n                        .child(\n                            Button::new(\"done\")\n                                .label(\"Done\")\n                                .size(Size::Sm)\n                                .on_click(move |_, window, cx| close(window, cx)),\n                        )\n                        .into_any_element()\n                }),\n        );\n    }\n    column().child(controls).child(all).into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Popconfirm",
+  "summary": "Confirm right next to the button",
+  "code": "fn popconfirm(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .child(\n            Popconfirm::new(\"remove\")\n                .trigger(trigger(\"remove-button\", \"Remove member\").tone(Tone::Danger))\n                .title(\"Remove this member?\")\n                .description(\"They lose access at once.\")\n                .confirm_label(\"Remove\")\n                .on_confirm(say(\"Member removed\")),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Tooltip",
+  "summary": "A label after a short rest",
+  "code": "fn tooltip(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .child(\n            Tooltip::new(\"save\", \"Save\")\n                .shortcut(\"Ctrl S\")\n                .child(trigger(\"a\", \"Above\")),\n        )\n        .child(\n            Tooltip::new(\"copy\", \"Copy to clipboard\")\n                .placement(Placement::Bottom)\n                .child(trigger(\"b\", \"Below\")),\n        )\n        .child(\n            Tooltip::new(\"more\", \"More options\")\n                .placement(Placement::Right)\n                .child(\n                    Button::new(\"c\")\n                        .icon(\"ellipsis\")\n                        .variant(ButtonVariant::Secondary),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "HoverCard",
+  "summary": "A preview that stays while you read it",
+  "code": "fn hover_card(_: &mut Window, cx: &mut App) -> AnyElement {\n    let t = cx.theme().clone();\n    row()\n        .child(\n            HoverCard::new(\"person\")\n                .trigger(\n                    div()\n                        .text_color(t.accent)\n                        .font_weight(FontWeight::SEMIBOLD)\n                        .child(\"@glint\"),\n                )\n                .child(div().font_weight(FontWeight::SEMIBOLD).child(\"Glint\"))\n                .child(\n                    div()\n                        .text_color(t.fg_muted)\n                        .child(\"Animated components for GPUI.\"),\n                )\n                .child(label(\"Rest the pointer here; the card stays.\", cx)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "DropdownMenu",
+  "summary": "Icons, shortcuts, submenus and arrow keys",
+  "code": "fn dropdown(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, controls) = entrance(window, cx);\n    let menu = |id: &'static str| {\n        let menu = DropdownMenu::new(id).items(menu_items());\n        match motion {\n            Some(motion) => menu.motion(motion),\n            None => menu,\n        }\n    };\n    column()\n        .child(controls)\n        .child(\n            row()\n                .child(\n                    menu(\"actions\")\n                        .trigger(trigger(\"actions-button\", \"Actions\").trailing_icon(\"chevron-down\")),\n                )\n                .child(\n                    menu(\"end\")\n                        .placement(Placement::BottomEnd)\n                        .trigger(Button::new(\"dots\").icon(\"ellipsis\").variant(ButtonVariant::Ghost)),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "ContextMenu",
+  "summary": "Right-click the area",
+  "code": "fn context_menu(_: &mut Window, cx: &mut App) -> AnyElement {\n    let t = cx.theme().clone();\n    ContextMenu::new(\"context\")\n        .items(menu_items())\n        .child(\n            div()\n                .h(px(120.0))\n                .flex()\n                .items_center()\n                .justify_center()\n                .rounded(px(t.radius))\n                .border_1()\n                .border_dashed()\n                .border_color(t.border_strong)\n                .text_color(t.fg_muted)\n                .child(\"Right-click here\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "CommandPalette",
+  "summary": "Type to filter, arrows and Enter to run",
+  "code": "fn palette(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (open, state) = flag(\"open\", window, cx);\n    row()\n        .child(opener(\"open-palette\", \"Open palette\", &state).icon(\"command\"))\n        .child(\n            CommandPalette::new(\"palette\")\n                .open(open)\n                .on_close(set(&state, false))\n                .commands(vec![\n                    Command::new(\"New board\")\n                        .group(\"Create\")\n                        .icon(\"plus\")\n                        .shortcut(\"Ctrl N\")\n                        .on_run(say(\"New board\")),\n                    Command::new(\"New note\")\n                        .group(\"Create\")\n                        .icon(\"sticky-note\")\n                        .on_run(say(\"New note\")),\n                    Command::new(\"Search files\")\n                        .group(\"Go to\")\n                        .icon(\"search\")\n                        .on_run(say(\"Searching\")),\n                    Command::new(\"Calendar\")\n                        .group(\"Go to\")\n                        .icon(\"calendar\")\n                        .on_run(say(\"Calendar\")),\n                    Command::new(\"Settings\")\n                        .group(\"Go to\")\n                        .icon(\"settings\")\n                        .shortcut(\"Ctrl ,\")\n                        .on_run(say(\"Settings\")),\n                ]),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "ToastStack",
+  "summary": "Messages that slide in and leave",
+  "code": "fn toasts(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, controls) = entrance(window, cx);\n    let (variant, variants) = choice(\"variant\", [\"Surface\", \"Soft\", \"Accent\"], 0, window, cx);\n    let (corner, corners) = choice(\n        \"corner\",\n        [\"Top left\", \"Top right\", \"Low left\", \"Low right\"],\n        3,\n        window,\n        cx,\n    );\n    let mut stack = ToastStack::new(\"toasts\")\n        .variant([ToastVariant::Surface, ToastVariant::Soft, ToastVariant::Accent][variant])\n        .corner(\n            [\n                ToastCorner::TopLeft,\n                ToastCorner::TopRight,\n                ToastCorner::BottomLeft,\n                ToastCorner::BottomRight,\n            ][corner],\n        );\n    if let Some(motion) = motion {\n        stack = stack.motion(motion);\n    }\n    let buttons =\n        row()\n            .child(trigger(\"plain\", \"Message\").on_click(|_, window, cx| {\n                toast(Toast::new(\"Draft saved\").description(\"Just now.\"), window, cx)\n            }))\n            .child(trigger(\"success\", \"Success\").on_click(|_, window, cx| say(\"Upload finished\")(window, cx)))\n            .child(trigger(\"danger\", \"Error with action\").on_click(|_, window, cx| {\n                toast(\n                    Toast::new(\"Could not sync\")\n                        .description(\"The server did not answer.\")\n                        .tone(Tone::Danger)\n                        .duration(Duration::from_secs(7))\n                        .action(\"Retry\", say(\"Synced\")),\n                    window,\n                    cx,\n                )\n            }))\n            .child(stack);\n    column()\n        .child(controls)\n        .child(variants)\n        .child(corners)\n        .child(buttons)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "NotificationBanner",
+  "summary": "Folds away when closed",
+  "code": "fn banner(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (hidden, state) = flag(\"hidden\", window, cx);\n    let show = set(&state, false);\n    column()\n        .child(\n            NotificationBanner::new(\"update\", \"Version 2 is ready to install.\")\n                .open(!hidden)\n                .icon(\"sparkles\")\n                .action(\"Restart\", say(\"Restarting\"))\n                .on_close(set(&state, true)),\n        )\n        .child(row().child(trigger(\"show\", \"Show again\").on_click(move |_, window, cx| show(window, cx))))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Tour",
+  "summary": "A spotlight that glides between targets",
+  "code": "fn tour(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (open, state) = flag(\"open\", window, cx);\n    let step = keyed(\"step\", window, cx, || 0usize);\n    let search = trigger_bounds(\"search\", window, cx);\n    let create = trigger_bounds(\"create\", window, cx);\n    let share = trigger_bounds(\"share\", window, cx);\n    let target = |bounds, child: Button| div().relative().child(measure(bounds)).child(child);\n    let start = {\n        let (state, step) = (state.clone(), step.clone());\n        move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut App| {\n            update(&step, cx, |s| *s = 0);\n            update(&state, cx, |s| *s = true);\n        }\n    };\n    let current = *step.read(cx);\n    row()\n        .child(Button::new(\"start\").label(\"Start tour\").on_click(start))\n        .child(target(&search, trigger(\"s\", \"Search\").icon(\"search\")))\n        .child(target(&create, trigger(\"c\", \"Create\").icon(\"plus\")))\n        .child(target(&share, trigger(\"h\", \"Share\").icon(\"share-2\")))\n        .child(\n            Tour::new(\"tour\")\n                .open(open)\n                .step(current)\n                .steps(vec![\n                    TourStep::new(&search, \"Search\", \"Find any board or note.\"),\n                    TourStep::new(&create, \"Create\", \"Start something new here.\"),\n                    TourStep::new(&share, \"Share\", \"Invite people to work with you.\"),\n                ])\n                .on_step(move |ix, _, cx| {\n                    let ix = *ix;\n                    update(&step, cx, |s| *s = ix)\n                })\n                .on_close(set(&state, false)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Overlays",
+  "name": "Lightbox",
+  "summary": "A full-window viewer with arrow keys",
+  "code": "fn lightbox(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (open, state) = flag(\"open\", window, cx);\n    let index = keyed(\"index\", window, cx, || 0usize);\n    let current = *index.read(cx);\n    let mut thumbs = row();\n    for (ix, id) in [\"one\", \"two\", \"three\"].into_iter().enumerate() {\n        let (state, index) = (state.clone(), index.clone());\n        thumbs = thumbs.child(\n            picture(ix, 110.0, 76.0, cx)\n                .id(id)\n                .cursor_pointer()\n                .hover(|s| s.opacity(0.85))\n                .on_click(move |_, _, cx| {\n                    update(&index, cx, |s| *s = ix);\n                    update(&state, cx, |s| *s = true);\n                }),\n        );\n    }\n    let items = (0..3)\n        .map(|ix| {\n            LightboxItem::new(move |_, cx| picture(ix, 640.0, 420.0, cx).into_any_element())\n                .caption([\"Dawn\", \"Harbour\", \"Meadow\"][ix])\n        })\n        .collect();\n    thumbs\n        .child(\n            Lightbox::new(\"lightbox\")\n                .open(open)\n                .index(current)\n                .items(items)\n                .on_change(move |ix, _, cx| {\n                    let ix = *ix;\n                    update(&index, cx, |s| *s = ix)\n                })\n                .on_close(set(&state, false)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Table",
+  "summary": "Sort, select, sticky header",
+  "code": "fn table(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (density, densities) = choice(\"density\", DENSITY_NAMES, 1, window, cx);\n    let (striped, stripes) = toggle(\"striped\", \"Striped\", false, window, cx);\n    let (bordered, borders) = toggle(\"bordered\", \"Bordered\", false, window, cx);\n    let (hover, hovers) = toggle(\"hover\", \"Hover\", true, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .child(row().child(densities).child(stripes).child(borders).child(hovers))\n        .child(motions)\n        .child(people(\n            Table::new(\"people\")\n                .selectable()\n                .max_height(220.0)\n                .density(DENSITIES[density])\n                .striped(striped)\n                .bordered(bordered)\n                .hover(hover)\n                .motion(motion),\n        ))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "DataTable",
+  "summary": "Filter and pages",
+  "code": "fn data_table(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    let mut table = DataTable::new(\"orders\")\n        .page_size(5)\n        .column(Column::new(\"Order\").width(90.0).sortable())\n        .column(Column::new(\"Customer\").sortable())\n        .column(Column::new(\"Status\").width(120.0).sortable());\n    for (ix, (name, _, _)) in PEOPLE.iter().enumerate() {\n        let (status, tone) = match ix % 3 {\n            0 => (\"Paid\", Tone::Success),\n            1 => (\"Pending\", Tone::Warning),\n            _ => (\"Failed\", Tone::Danger),\n        };\n        table = table.row([\n            Cell::from((1000 + ix) as f64),\n            (*name).into(),\n            Cell::custom(status, move |_, _| Badge::new(status).tone(tone).dot()),\n        ]);\n    }\n    table.into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "VirtualList",
+  "summary": "Ten thousand rows",
+  "code": "fn virtual_list(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (bordered, borders) = toggle(\"bordered\", \"Bordered\", true, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let target = keyed(\"target\", window, cx, || None::<usize>);\n    let at = *target.read(cx);\n    let mut list = VirtualList::new(\"numbers\", 10_000, |ix, _, cx| {\n        div()\n            .flex()\n            .items_center()\n            .w_full()\n            .h(px(30.0))\n            .px_3()\n            .border_b_1()\n            .border_color(cx.theme().border)\n            .child(format!(\"Row {}\", ix + 1))\n    })\n    .height(200.0)\n    .bordered(bordered)\n    .motion(motion);\n    if let Some(ix) = at {\n        list = list.scroll_to(ix);\n    }\n    column()\n        .child(borders)\n        .child(motions)\n        .items_start()\n        .child(\n            Button::new(\"jump\")\n                .label(\"Jump ahead\")\n                .variant(ButtonVariant::Outline)\n                .size(Size::Sm)\n                .on_click(move |_, _, cx| {\n                    update(&target, cx, |t| *t = Some((t.unwrap_or(0) + 500) % 10_000))\n                }),\n        )\n        .child(list)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Tree",
+  "summary": "Nested rows that unfold",
+  "code": "fn tree(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (density, densities) = choice(\"density\", DENSITY_NAMES, 1, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .w(px(300.0))\n        .child(densities)\n        .child(motions)\n        .child(\n            Tree::new(\"org\")\n                .density(DENSITIES[density])\n                .motion(motion)\n                .expanded([\"eng\"])\n                .node(\n                    TreeNode::new(\"eng\", \"Engineering\")\n                        .icon(\"users\")\n                        .detail(\"3\")\n                        .child(\n                            TreeNode::new(\"web\", \"Web\")\n                                .icon(\"globe\")\n                                .child(TreeNode::new(\"ada\", \"Ada\").icon(\"user\"))\n                                .child(TreeNode::new(\"alan\", \"Alan\").icon(\"user\")),\n                        )\n                        .child(TreeNode::new(\"core\", \"Core\").icon(\"cpu\")),\n                )\n                .node(\n                    TreeNode::new(\"ops\", \"Operations\")\n                        .icon(\"briefcase\")\n                        .child(TreeNode::new(\"support\", \"Support\").icon(\"life-buoy\")),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "FileTree",
+  "summary": "Built from paths",
+  "code": "fn file_tree(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    div()\n        .w(px(300.0))\n        .child(\n            FileTree::new(\"files\")\n                .paths([\n                    \"src/main.rs\",\n                    \"src/components/button.rs\",\n                    \"src/components/table.rs\",\n                    \"assets/logo.png\",\n                    \"Cargo.toml\",\n                    \"Cargo.lock\",\n                    \"README.md\",\n                ])\n                .expanded([\"src\"]),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Timeline",
+  "summary": "Events arriving in turn",
+  "code": "fn timeline(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (density, densities) = choice(\"density\", DENSITY_NAMES, 1, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let line = Timeline::new(\"release\")\n        .density(DENSITIES[density])\n        .motion(motion)\n        .item(\n            TimelineItem::new(\"Planned\")\n                .time(\"Mon\")\n                .icon(\"check\")\n                .tone(Tone::Success)\n                .description(\"Scope agreed\"),\n        )\n        .item(\n            TimelineItem::new(\"Built\")\n                .time(\"Wed\")\n                .icon(\"check\")\n                .tone(Tone::Success),\n        )\n        .item(\n            TimelineItem::new(\"Review\")\n                .time(\"Today\")\n                .icon(\"eye\")\n                .description(\"Two comments left\"),\n        )\n        .item(TimelineItem::new(\"Release\").pending().tone(Tone::Neutral));\n    column()\n        .child(densities)\n        .child(motions)\n        .child(line)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Descriptions",
+  "summary": "Labelled values in columns",
+  "code": "fn descriptions(_window: &mut Window, cx: &mut App) -> AnyElement {\n    column()\n        .child(\n            Descriptions::new(3)\n                .bordered()\n                .item(\"Name\", \"Ada Lovelace\")\n                .item(\"Role\", \"Engineer\")\n                .item(\"Since\", \"1843\")\n                .wide(\"Address\", \"12 St James's Square, London\", 3),\n        )\n        .child(label(\"plain\", cx))\n        .child(Descriptions::new(2).item(\"Plan\", \"Team\").item(\"Seats\", \"14\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Stat",
+  "summary": "Figures that count up",
+  "code": "fn stat(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (variant, variants) = choice(\n        \"variant\",\n        [\"Outlined\", \"Elevated\", \"Soft\", \"Ghost\"],\n        0,\n        window,\n        cx,\n    );\n    let variant = [\n        CardVariant::Outlined,\n        CardVariant::Elevated,\n        CardVariant::Soft,\n        CardVariant::Ghost,\n    ][variant];\n    let (size, sizes) = choice(\"size\", SIZE_NAMES, 1, window, cx);\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 0, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let styled = move |stat: Stat, ix: usize| {\n        stat.variant(variant)\n            .size(SIZES[size])\n            .tone(TONES[tone])\n            .motion(motion)\n            .index(ix, 3)\n    };\n    column()\n        .child(row().child(variants).child(sizes))\n        .child(tones)\n        .child(motions)\n        .child(\n            row()\n                .child(styled(\n                    Stat::new(\"revenue\", \"Revenue\")\n                        .number(48_250.0, |v| format!(\"${v:.0}\"))\n                        .delta(12.4)\n                        .icon(\"dollar-sign\"),\n                    0,\n                ))\n                .child(styled(\n                    Stat::new(\"users\", \"Active users\")\n                        .number(1_284.0, |v| format!(\"{v:.0}\"))\n                        .delta(-3.1)\n                        .icon(\"users\"),\n                    1,\n                ))\n                .child(styled(\n                    Stat::new(\"uptime\", \"Uptime\").value(\"99.98%\").icon(\"activity\"),\n                    2,\n                )),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Badge",
+  "summary": "States in soft, solid and outline",
+  "code": "fn badge(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (size, sizes) = choice(\"size\", SIZE_NAMES, 1, window, cx);\n    let (square, squares) = toggle(\"square\", \"Square\", false, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let tones = [\n        (\"Neutral\", Tone::Neutral),\n        (\"Accent\", Tone::Accent),\n        (\"Success\", Tone::Success),\n        (\"Warning\", Tone::Warning),\n        (\"Danger\", Tone::Danger),\n        (\"Info\", Tone::Info),\n    ];\n    let styled = move |badge: Badge| {\n        let badge = badge.size(SIZES[size]);\n        if square { badge.radius(4.0) } else { badge }\n    };\n    let line = |id: &'static str, variant| {\n        BadgeGroup::new(id)\n            .motion(motion)\n            .badges(tones.map(|(n, t)| styled(Badge::new(n).tone(t).variant(variant))))\n    };\n    column()\n        .child(row().child(sizes).child(squares))\n        .child(motions)\n        .child(line(\"soft\", BadgeVariant::Soft))\n        .child(line(\"solid\", BadgeVariant::Solid))\n        .child(line(\"outline\", BadgeVariant::Outline))\n        .child(label(\"with dot and icon\", cx))\n        .child(\n            row()\n                .child(styled(Badge::new(\"Live\").tone(Tone::Success).dot()))\n                .child(styled(Badge::new(\"Verified\").icon(\"check\"))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Indicator",
+  "summary": "Counts and dots on corners",
+  "code": "fn indicator(window: &mut Window, cx: &mut App) -> AnyElement {\n    let count = keyed(\"count\", window, cx, || 3usize);\n    let n = *count.read(cx);\n    row()\n        .gap_6()\n        .py_2()\n        .child(Indicator::new(\"bell\", Icon::new(\"bell\").size(24.0)).count(n))\n        .child(\n            Indicator::new(\"mail\", Icon::new(\"mail\").size(24.0))\n                .tone(Tone::Success)\n                .processing(),\n        )\n        .child(Indicator::new(\"cart\", Icon::new(\"shopping-cart\").size(24.0)).count(120))\n        .child(\n            Button::new(\"add\")\n                .label(\"Add one\")\n                .variant(ButtonVariant::Outline)\n                .size(Size::Sm)\n                .on_click(move |_, _, cx| update(&count, cx, |c| *c += 1)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Tag",
+  "summary": "Removable keywords",
+  "code": "fn tag(window: &mut Window, cx: &mut App) -> AnyElement {\n    const ALL: [&str; 5] = [\"rust\", \"gpui\", \"design\", \"motion\", \"desktop\"];\n    let tags = keyed(\"tags\", window, cx, || ALL.to_vec());\n    let current = tags.read(cx).clone();\n    let restore = tags.clone();\n    let (variant, variants) = choice(\"variant\", [\"Soft\", \"Solid\", \"Outline\"], 0, window, cx);\n    let variant = [BadgeVariant::Soft, BadgeVariant::Solid, BadgeVariant::Outline][variant];\n    let (size, sizes) = choice(\"size\", SIZE_NAMES, 1, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let chips = row()\n        .children(current.into_iter().map(|name| {\n            let tags = tags.clone();\n            Tag::new(name, name)\n                .tone(Tone::Accent)\n                .icon(\"hash\")\n                .variant(variant)\n                .size(SIZES[size])\n                .motion(motion)\n                .on_close(move |_, cx| update(&tags, cx, |t| t.retain(|n| *n != name)))\n        }))\n        .child(\n            Button::new(\"restore\")\n                .label(\"Restore\")\n                .variant(ButtonVariant::Ghost)\n                .size(Size::Sm)\n                .on_click(move |_, _, cx| update(&restore, cx, |t| *t = ALL.to_vec())),\n        );\n    column()\n        .child(row().child(variants).child(sizes))\n        .child(motions)\n        .child(chips)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Avatar",
+  "summary": "Initials and presence",
+  "code": "fn avatar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (ring, rings) = toggle(\"ring\", \"Ring\", false, window, cx);\n    let styled = move |avatar: Avatar| {\n        if ring { avatar.ring(Tone::Accent) } else { avatar }\n    };\n    column()\n        .child(rings)\n        .child(\n            row()\n                .child(styled(\n                    Avatar::new(\"Ada Lovelace\").size(48.0).status(Tone::Success),\n                ))\n                .child(styled(Avatar::new(\"Alan Turing\").status(Tone::Warning)))\n                .child(styled(Avatar::new(\"Grace Hopper\").square()))\n                .child(styled(Avatar::new(\"Ken\").size(28.0).tone(Tone::Info))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "AvatarGroup",
+  "summary": "Hover to lift and name",
+  "code": "fn avatar_group(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .child(motions)\n        .child(\n            AvatarGroup::new(\"team\")\n                .names(PEOPLE.map(|p| p.0).into_iter().take(9))\n                .max(5)\n                .motion(motion),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Kbd",
+  "summary": "Keycaps",
+  "code": "fn kbd(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (size, sizes) = choice(\"size\", SIZE_NAMES, 1, window, cx);\n    let size = SIZES[size];\n    column()\n        .child(sizes)\n        .child(\n            row()\n                .child(Kbd::new(\"Esc\").size(size))\n                .child(Kbd::combo([\"Ctrl\", \"K\"]).size(size))\n                .child(Kbd::combo([\"Ctrl\", \"Shift\", \"P\"]).size(size)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "CodeBlock",
+  "summary": "Line numbers, colour and copy",
+  "code": "fn code_block(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    CodeBlock::new(\"code\", CODE).title(\"greet.rs\").into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "JsonViewer",
+  "summary": "Foldable JSON",
+  "code": "fn json_viewer(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    JsonViewer::new(\n        \"json\",\n        r#\"{\"name\":\"glint\",\"version\":\"0.1.0\",\"stable\":false,\"license\":null,\n            \"crates\":[{\"name\":\"glint\",\"lines\":5200},{\"name\":\"gallery\",\"lines\":1400}],\n            \"theme\":{\"radius\":10,\"accents\":[\"violet\",\"blue\",\"cyan\"]}}\"#,\n    )\n    .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "DiffView",
+  "summary": "Line differences",
+  "code": "fn diff_view(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    DiffView::new(\n        \"diff\",\n        \"fn total(items: &[u32]) -> u32 {\\n    let mut sum = 0;\\n    for i in items {\\n        sum += i;\\n    }\\n    sum\\n}\",\n        \"fn total(items: &[u32]) -> u32 {\\n    items.iter().sum()\\n}\",\n    )\n    .title(\"src/total.rs\")\n    .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "KanbanBoard",
+  "summary": "Drag cards between columns",
+  "code": "fn kanban(window: &mut Window, cx: &mut App) -> AnyElement {\n    let columns = keyed(\"columns\", window, cx, board);\n    let current = columns.read(cx).clone();\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .child(motions)\n        .child(\n            KanbanBoard::new(\"board\")\n                .columns(current)\n                .motion(motion)\n                .on_move(move |mv, _, cx| update(&columns, cx, |c| apply_move(c, mv))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "SortableList",
+  "summary": "Drag to reorder",
+  "code": "fn sortable(window: &mut Window, cx: &mut App) -> AnyElement {\n    let items = keyed(\"items\", window, cx, || {\n        vec![\n            SortableItem::new(\"design\", \"Design\").icon(\"palette\").detail(\"2d\"),\n            SortableItem::new(\"build\", \"Build\").icon(\"wrench\").detail(\"5d\"),\n            SortableItem::new(\"test\", \"Test\")\n                .icon(\"flask-conical\")\n                .detail(\"2d\"),\n            SortableItem::new(\"ship\", \"Ship\").icon(\"rocket\").detail(\"1d\"),\n        ]\n    });\n    let current = items.read(cx).clone();\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .w(px(340.0))\n        .child(motions)\n        .child(\n            SortableList::new(\"steps\")\n                .motion(motion)\n                .items(current)\n                .on_reorder(move |&(from, to), _, cx| update(&items, cx, |i| move_item(i, from, to))),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "SwipeRow",
+  "summary": "Drag a row left for actions",
+  "code": "fn swipe(window: &mut Window, cx: &mut App) -> AnyElement {\n    let last = keyed(\"last\", window, cx, || {\n        SharedString::from(\"Swipe a row to the left\")\n    });\n    let message = last.read(cx).clone();\n    let (motion, motions) = arrival(window, cx);\n    let mut list = column().w(px(360.0)).gap_2().child(motions);\n    for (ix, (name, team, _)) in PEOPLE.into_iter().take(3).enumerate() {\n        let (archive, delete) = (last.clone(), last.clone());\n        list = list.child(\n            SwipeRow::new(name)\n                .motion(motion)\n                .index(ix, 3)\n                .action(SwipeAction::new(\"archive\", \"Archive\", move |_, cx| {\n                    update(&archive, cx, |m| *m = format!(\"Archived {name}\").into())\n                }))\n                .action(\n                    SwipeAction::new(\"trash\", \"Delete\", move |_, cx| {\n                        update(&delete, cx, |m| *m = format!(\"Deleted {name}\").into())\n                    })\n                    .tone(Tone::Danger),\n                )\n                .child(Avatar::new(name).size(32.0))\n                .child(column().gap_0().child(name).child(team)),\n        );\n    }\n    list.child(label(message, cx)).into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "LineChart",
+  "summary": "Draws along, then the dots pop",
+  "code": "fn line(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-line\",\n        curve: true,\n        toggles: LINE_TOGGLES,\n        sliders: &[\n            (\"Stroke\", 2.0, 1.0, 6.0, 0.5),\n            (\"Height\", 220.0, 120.0, 360.0, 10.0),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        lines(LineChart::new(id), motion, k)\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "AreaChart",
+  "summary": "Rises from the baseline",
+  "code": "fn area(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-area\",\n        curve: true,\n        toggles: LINE_TOGGLES,\n        sliders: &[\n            (\"Stroke\", 2.0, 0.0, 6.0, 0.5),\n            (\"Height\", 220.0, 120.0, 360.0, 10.0),\n            (\"Fill\", 0.34, 0.05, 0.9, 0.05),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        lines(AreaChart::new(id).fill_opacity(k.amount[2]), motion, k)\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "BarChart",
+  "summary": "Columns grow one after another",
+  "code": "fn bars(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-bars\",\n        ..BAR_SPEC\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        columns(BarChart::new(id), motion, k)\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "StackedBar",
+  "summary": "Columns piled up",
+  "code": "fn stacked(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-stacked\",\n        ..BAR_SPEC\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        columns(StackedBar::new(id), motion, k)\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "BarsList",
+  "summary": "A ranking",
+  "code": "fn bars_list(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-list\",\n        toggles: &[(\"Values\", true)],\n        sliders: &[\n            (\"Bar height\", 30.0, 18.0, 48.0, 2.0),\n            (\"Radius\", 6.0, 0.0, 24.0, 1.0),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let mut list = BarsList::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .values(k.on[0])\n            .bar_height(k.amount[0])\n            .radius(k.amount[1]);\n        let pages = [\n            (\"/home\", 8420.0),\n            (\"/pricing\", 5130.0),\n            (\"/docs\", 3980.0),\n            (\"/blog\", 2210.0),\n            (\"/contact\", 940.0),\n        ];\n        for (i, (name, value)) in pages.into_iter().enumerate() {\n            list = list.item(name, k.value(i, value));\n        }\n        div().w(px(460.0)).child(list).into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "DonutChart",
+  "summary": "Sweeps, then the slices part",
+  "code": "fn donut(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-donut\",\n        toggles: &[(\"Values\", true), (\"Legend\", true)],\n        sliders: &[\n            (\"Thickness\", 0.34, 0.1, 0.6, 0.02),\n            (\"Gap\", 2.0, 0.0, 10.0, 1.0),\n            (\"Size\", 200.0, 140.0, 300.0, 10.0),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let mut chart = DonutChart::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .values(k.on[0])\n            .legend(k.on[1])\n            .hole(1.0 - k.amount[0])\n            .gap(k.amount[1])\n            .diameter(k.amount[2])\n            .center_label(\"Sessions\");\n        let devices = [\n            (\"Desktop\", 540.0),\n            (\"Mobile\", 380.0),\n            (\"Tablet\", 120.0),\n            (\"Other\", 60.0),\n        ];\n        for (i, (name, value)) in devices.into_iter().enumerate() {\n            chart = chart.slice(name, k.value(i, value));\n        }\n        chart.into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "PieChart",
+  "summary": "Without the hole",
+  "code": "fn pie(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-pie\",\n        toggles: &[(\"Values\", true), (\"Legend\", true), (\"Tooltip\", true)],\n        sliders: &[(\"Gap\", 3.0, 0.0, 12.0, 1.0)],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        PieChart::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .values(k.on[0])\n            .legend(k.on[1])\n            .tooltip(k.on[2])\n            .gap(k.amount[0])\n            .slice(\"Rust\", k.value(0, 62.0))\n            .slice(\"TypeScript\", k.value(1, 24.0))\n            .slice(\"Other\", k.value(2, 14.0))\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "RadarChart",
+  "summary": "Grows from the centre",
+  "code": "fn radar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-radar\",\n        toggles: &[\n            (\"Dots\", true),\n            (\"Grid\", true),\n            (\"Axis\", true),\n            (\"Legend\", true),\n            (\"Tooltip\", true),\n        ],\n        sliders: &[\n            (\"Rings\", 4.0, 1.0, 8.0, 1.0),\n            (\"Stroke\", 2.0, 0.5, 5.0, 0.5),\n            (\"Fill\", 0.22, 0.0, 0.7, 0.02),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let model = |name: &'static str, offset: usize, values: [f32; 6]| {\n            Series::new(\n                name,\n                values\n                    .iter()\n                    .enumerate()\n                    .map(|(i, v)| k.value(i + offset, *v).min(100.0))\n                    .collect::<Vec<_>>(),\n            )\n        };\n        RadarChart::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .axes([\"Speed\", \"Power\", \"Range\", \"Comfort\", \"Price\", \"Safety\"])\n            .series(model(\"Model A\", 0, [80.0, 60.0, 70.0, 90.0, 50.0, 85.0]))\n            .series(model(\"Model B\", 9, [55.0, 90.0, 85.0, 60.0, 75.0, 65.0]))\n            .max(100.0)\n            .dots(k.on[0])\n            .grid(k.on[1])\n            .axis(k.on[2])\n            .legend(k.on[3])\n            .tooltip(k.on[4])\n            .rings(k.amount[0] as usize)\n            .stroke(k.amount[1])\n            .fill_opacity(k.amount[2])\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "RadialBar",
+  "summary": "Concentric arcs",
+  "code": "fn radial(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-radial\",\n        toggles: &[(\"Track\", true), (\"Legend\", true)],\n        sliders: &[(\"Thickness\", 14.0, 4.0, 24.0, 1.0), (\"Gap\", 5.0, 0.0, 14.0, 1.0)],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        RadialBar::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .track(k.on[0])\n            .legend(k.on[1])\n            .thickness(k.amount[0])\n            .gap(k.amount[1])\n            .item(\"Move\", k.value(0, 82.0).min(100.0))\n            .item(\"Exercise\", k.value(1, 64.0).min(100.0))\n            .item(\"Stand\", k.value(2, 45.0).min(100.0))\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "Gauge",
+  "summary": "A needle that swings",
+  "code": "fn gauge(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-gauge\",\n        shuffle: false,\n        toggles: &[\n            (\"Needle\", true),\n            (\"Overshoot\", true),\n            (\"Zones\", true),\n            (\"Values\", true),\n        ],\n        sliders: &[\n            (\"Load\", 72.0, 0.0, 100.0, 1.0),\n            (\"Ticks\", 11.0, 0.0, 31.0, 1.0),\n            (\"Thickness\", 14.0, 6.0, 28.0, 1.0),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let mut gauge = Gauge::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .diameter(220.0)\n            .label(\"Load\")\n            .needle(k.on[0])\n            .overshoot(k.on[1])\n            .values(k.on[3])\n            .value(k.amount[0])\n            .ticks(k.amount[1] as usize)\n            .thickness(k.amount[2]);\n        if k.on[2] {\n            gauge = gauge\n                .zone(60.0, Tone::Success)\n                .zone(85.0, Tone::Warning)\n                .zone(100.0, Tone::Danger);\n        }\n        gauge.into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "Sparkline",
+  "summary": "Tiny trends",
+  "code": "fn sparkline(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-spark\",\n        curve: true,\n        toggles: &[(\"Area\", true), (\"Dots\", false), (\"End dot\", true)],\n        sliders: &[(\"Stroke\", 2.0, 1.0, 4.0, 0.25)],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let runs = [\n            (Tone::Accent, [3.0, 5.0, 4.0, 8.0, 7.0, 11.0, 10.0, 14.0]),\n            (Tone::Danger, [12.0, 11.0, 13.0, 9.0, 8.0, 6.0, 7.0, 4.0]),\n            (Tone::Success, [5.0, 9.0, 6.0, 10.0, 7.0, 12.0, 9.0, 13.0]),\n        ];\n        let mut shown = row().gap_8().pt_4();\n        for (n, (tone, values)) in runs.into_iter().enumerate() {\n            let values: Vec<f32> = values\n                .iter()\n                .enumerate()\n                .map(|(i, v)| k.value(i + n * 9, *v))\n                .collect();\n            // The first colour of the palette wins over the tone, so pass it only when chosen.\n            let colors = k.colors().into_iter().skip(n).take(1);\n            shown = shown.child(\n                Sparkline::new(SharedString::from(format!(\"{id}-{n}\")), values)\n                    .motion(motion)\n                    .colors(colors)\n                    .tone(tone)\n                    .size(190.0, 52.0)\n                    .curve(k.curve())\n                    .area(k.on[0])\n                    .dots(k.on[1])\n                    .end_dot(k.on[2])\n                    .stroke(k.amount[0]),\n            );\n        }\n        shown.into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "ScatterChart",
+  "summary": "Points on two axes",
+  "code": "fn scatter(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-scatter\",\n        toggles: &[(\"Grid\", true), (\"Axis\", true), (\"Legend\", true)],\n        sliders: &[(\"Radius\", 4.5, 2.0, 10.0, 0.5)],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let cloud = |seed: u32, lift: f32| -> Vec<(f32, f32)> {\n            (0..24u32)\n                .map(|i| {\n                    let a = (i + seed).wrapping_mul(2_654_435_761) >> 25;\n                    let b = (i + seed + 71).wrapping_mul(2_246_822_519) >> 26;\n                    let y = a as f32 * 0.6 + b as f32 + lift;\n                    (a as f32, k.value((i + seed) as usize, y))\n                })\n                .collect()\n        };\n        ScatterChart::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .grid(k.on[0])\n            .axis(k.on[1])\n            .legend(k.on[2])\n            .radius(k.amount[0])\n            .group(\"Group A\", cloud(3, 0.0))\n            .group(\"Group B\", cloud(41, 45.0))\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "CandlestickChart",
+  "summary": "Price periods",
+  "code": "fn candles(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-candles\",\n        toggles: &[(\"Grid\", true), (\"Axis\", true), (\"Tooltip\", true)],\n        sliders: &[(\"Body\", 0.6, 0.2, 0.95, 0.05), (\"Radius\", 1.5, 0.0, 8.0, 0.5)],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let phase = k.shuffle as f32 * 1.9;\n        let mut open = 100.0f32;\n        let days: Vec<Candle> = (0..30usize)\n            .map(|i| {\n                let x = i as f32;\n                let close = 100.0 + (x * 0.55 + phase).sin() * 9.0 + (x * 1.7 + phase).sin() * 4.0 + x * 0.5;\n                let candle = Candle::new(\n                    format!(\"{}\", i + 1),\n                    open,\n                    open.max(close) + 2.0 + (x * 2.3).sin().abs() * 3.0,\n                    open.min(close) - 2.0 - (x * 3.1).sin().abs() * 3.0,\n                    close,\n                );\n                open = close;\n                candle\n            })\n            .collect();\n        CandlestickChart::new(id, days)\n            .motion(motion)\n            .colors(k.colors().into_iter().take(2))\n            .grid(k.on[0])\n            .axis(k.on[1])\n            .tooltip(k.on[2])\n            .body_width(k.amount[0])\n            .radius(k.amount[1])\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "FunnelChart",
+  "summary": "Stages that narrow",
+  "code": "fn funnel(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-funnel\",\n        toggles: &[(\"Legend\", true), (\"Values\", true)],\n        sliders: &[\n            (\"Stage height\", 40.0, 24.0, 64.0, 2.0),\n            (\"Gap\", 2.0, 0.0, 12.0, 1.0),\n        ],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let mut chart = FunnelChart::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .legend(k.on[0])\n            .values(k.on[1])\n            .stage_height(k.amount[0])\n            .gap(k.amount[1]);\n        let stages = [\n            (\"Visitors\", 12000.0),\n            (\"Sign ups\", 6400.0),\n            (\"Trials\", 3100.0),\n            (\"Paid\", 1200.0),\n        ];\n        for (i, (name, value)) in stages.into_iter().enumerate() {\n            chart = chart.stage(name, k.value(i, value));\n        }\n        chart.into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Charts",
+  "name": "Treemap",
+  "summary": "Tiles sized by value",
+  "code": "fn treemap(window: &mut Window, cx: &mut App) -> AnyElement {\n    let spec = Spec {\n        key: \"ch-tree\",\n        toggles: &[(\"Values\", true), (\"Tooltip\", true)],\n        sliders: &[(\"Radius\", 8.0, 0.0, 20.0, 1.0), (\"Gap\", 3.0, 0.0, 12.0, 1.0)],\n        ..BARE\n    };\n    playground(spec, window, cx, |id, motion, k| {\n        let mut chart = Treemap::new(id)\n            .motion(motion)\n            .colors(k.colors())\n            .values(k.on[0])\n            .tooltip(k.on[1])\n            .radius(k.amount[0])\n            .gap(k.amount[1]);\n        let items = [\n            (\"Video\", 420.0),\n            (\"Photos\", 310.0),\n            (\"Apps\", 180.0),\n            (\"Music\", 140.0),\n            (\"Documents\", 90.0),\n            (\"Mail\", 60.0),\n            (\"Other\", 35.0),\n        ];\n        for (i, (name, value)) in items.into_iter().enumerate() {\n            chart = chart.item(name, k.value(i, value));\n        }\n        chart.into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Alert",
+  "summary": "Boxed messages, dismissible",
+  "code": "fn alert(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (variant, variants) = choice(\"variant\", [\"Soft\", \"Solid\", \"Outline\", \"Accent\"], 0, window, cx);\n    let variant = [\n        AlertVariant::Soft,\n        AlertVariant::Solid,\n        AlertVariant::Outline,\n        AlertVariant::Accent,\n    ][variant];\n    let (compact, compacts) = toggle(\"compact\", \"Compact\", false, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let shown = keyed(\"shown\", window, cx, || true);\n    let visible = *shown.read(cx);\n    let (hide, show) = (shown.clone(), shown);\n    let styled = move |alert: Alert| alert.variant(variant).compact(compact).motion(motion);\n    column()\n        .child(row().child(variants).child(compacts))\n        .child(motions)\n        .child(styled(\n            Alert::new(\"fb-info\", \"A new version is ready\").description(\"Restart to update.\"),\n        ))\n        .child(styled(\n            Alert::new(\"fb-ok\", \"Payment received\").tone(Tone::Success),\n        ))\n        .child(styled(\n            Alert::new(\"fb-warn\", \"Storage almost full\").tone(Tone::Warning),\n        ))\n        .map(|d| {\n            if visible {\n                d.child(styled(\n                    Alert::new(\"fb-bad\", \"Upload failed\")\n                        .tone(Tone::Danger)\n                        .description(\"The connection dropped.\")\n                        .on_close(move |_, cx| update(&hide, cx, |s| *s = false)),\n                ))\n            } else {\n                d.child(\n                    Button::new(\"fb-again\")\n                        .label(\"Show again\")\n                        .variant(ButtonVariant::Soft)\n                        .on_click(move |_, _, cx| update(&show, cx, |s| *s = true)),\n                )\n            }\n        })\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Callout",
+  "summary": "A note set into text",
+  "code": "fn callout(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .child(motions)\n        .child(\n            Callout::new(Tone::Info)\n                .motion(\"fb-note\", motion)\n                .title(\"Good to know\")\n                .child(\"Callouts sit inside long text without shouting.\"),\n        )\n        .child(\n            Callout::new(Tone::Warning)\n                .motion(\"fb-care\", motion)\n                .title(\"Careful\")\n                .child(\"This setting applies to every project.\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Progress",
+  "summary": "Spring fill, stripes, indeterminate",
+  "code": "fn progress(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 0, window, cx);\n    let (size, sizes) = choice(\"size\", SIZE_NAMES, 1, window, cx);\n    let (striped, stripes) = toggle(\"striped\", \"Striped\", false, window, cx);\n    let (square, squares) = toggle(\"square\", \"Square ends\", false, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let (value, buttons) = stepper(window, cx);\n    let styled = move |bar: Progress| {\n        let bar = bar\n            .tone(TONES[tone])\n            .size(SIZES[size])\n            .striped(striped)\n            .motion(motion);\n        if square { bar.radius(2.0) } else { bar }\n    };\n    column()\n        .child(row().child(tones).child(sizes))\n        .child(row().child(stripes).child(squares))\n        .child(motions)\n        .child(styled(\n            Progress::new(\"fb-p1\")\n                .value(value)\n                .label(\"Uploading\")\n                .show_value(true),\n        ))\n        .child(styled(Progress::new(\"fb-p3\").indeterminate(true)))\n        .child(buttons)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "RingProgress",
+  "summary": "Circular progress",
+  "code": "fn ring(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 0, window, cx);\n    let (weight, weights) = choice(\"weight\", [\"Thin\", \"Medium\", \"Thick\"], 1, window, cx);\n    let (track, tracks) = toggle(\"track\", \"Track\", true, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let (value, buttons) = stepper(window, cx);\n    let thickness = [5.0, 9.0, 16.0][weight];\n    let styled = move |ring: RingProgress| {\n        ring.tone(TONES[tone])\n            .thickness(thickness)\n            .track(track)\n            .motion(motion)\n    };\n    column()\n        .child(row().child(tones).child(weights).child(tracks))\n        .child(motions)\n        .child(\n            row()\n                .child(styled(RingProgress::new(\"fb-r1\").value(value).label(\"done\")))\n                .child(styled(RingProgress::new(\"fb-r2\").value(value).diameter(130.0))),\n        )\n        .child(buttons)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "SemiCircleProgress",
+  "summary": "Half ring",
+  "code": "fn semi(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 0, window, cx);\n    let (weight, weights) = choice(\"weight\", [\"Thin\", \"Medium\", \"Thick\"], 1, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let (value, buttons) = stepper(window, cx);\n    column()\n        .child(row().child(tones).child(weights))\n        .child(motions)\n        .child(\n            SemiCircleProgress::new(\"fb-semi\")\n                .value(value)\n                .tone(TONES[tone])\n                .thickness([8.0, 14.0, 24.0][weight])\n                .motion(motion)\n                .label(\"of quota\"),\n        )\n        .child(buttons)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Meter",
+  "summary": "Segments with thresholds",
+  "code": "fn meter(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (count, counts) = choice(\"count\", [\"12\", \"24\", \"48\"], 1, window, cx);\n    let (gap, gaps) = choice(\"gap\", [\"No gap\", \"Tight\", \"Airy\"], 1, window, cx);\n    let (single, singles) = toggle(\"single\", \"One colour\", false, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let (value, buttons) = stepper(window, cx);\n    let meter = Meter::new(\"fb-meter\")\n        .value(value)\n        .segments([12, 24, 48][count])\n        .gap([0.0, 3.0, 6.0][gap])\n        .motion(motion)\n        .label(\"Disk usage\");\n    column()\n        .child(row().child(counts).child(gaps).child(singles))\n        .child(motions)\n        .child(if single { meter.tone(Tone::Accent) } else { meter })\n        .child(buttons)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Spinner",
+  "summary": "Ring, dots, bars, pulse, orbit",
+  "code": "fn spinners(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .gap_8()\n        .child(Spinner::new(\"fb-s1\").diameter(32.0))\n        .child(Spinner::new(\"fb-s2\").kind(SpinnerKind::Dots).diameter(32.0))\n        .child(Spinner::new(\"fb-s3\").kind(SpinnerKind::Bars).diameter(28.0))\n        .child(Spinner::new(\"fb-s4\").kind(SpinnerKind::Pulse).diameter(36.0))\n        .child(Spinner::new(\"fb-s5\").kind(SpinnerKind::Orbit).diameter(36.0))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Skeleton",
+  "summary": "Shimmering placeholders",
+  "code": "fn skeleton(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .child(Skeleton::new(\"fb-k1\").circle(44.0))\n        .child(\n            column()\n                .w(px(320.0))\n                .child(Skeleton::new(\"fb-k2\").width(180.0))\n                .child(Skeleton::new(\"fb-k3\"))\n                .child(Skeleton::new(\"fb-k4\").width(250.0)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "LoadingOverlay",
+  "summary": "Blocks content while loading",
+  "code": "fn overlay(window: &mut Window, cx: &mut App) -> AnyElement {\n    let loading = keyed(\"loading\", window, cx, || true);\n    let on = *loading.read(cx);\n    column()\n        .child(\n            LoadingOverlay::new(\"fb-overlay\")\n                .loading(on)\n                .label(\"Fetching\")\n                .child(\n                    column()\n                        .p_6()\n                        .h(px(140.0))\n                        .child(\"Monthly report\")\n                        .child(\"Revenue is up twelve percent.\"),\n                ),\n        )\n        .child(\n            row().child(\n                Button::new(\"fb-toggle\")\n                    .label(if on { \"Stop loading\" } else { \"Load\" })\n                    .on_click(move |_, _, cx| update(&loading, cx, |l| *l = !*l)),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "EmptyState",
+  "summary": "Nothing here yet",
+  "code": "fn empty(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 0, window, cx);\n    let (size, sizes) = choice(\"size\", SIZE_NAMES, 1, window, cx);\n    let (bordered, borders) = toggle(\"bordered\", \"Bordered\", true, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    column()\n        .child(row().child(tones).child(sizes).child(borders))\n        .child(motions)\n        .child(\n            EmptyState::new(\"fb-empty\", \"No projects yet\")\n                .icon(\"folder-plus\")\n                .tone(TONES[tone])\n                .size(SIZES[size])\n                .bordered(bordered)\n                .motion(motion)\n                .description(\"Create one to get started.\")\n                .action(Button::new(\"fb-create\").label(\"New project\").icon(\"plus\")),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "Result",
+  "summary": "A mark that draws itself",
+  "code": "fn result(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, motions) = arrival(window, cx);\n    let marks = [\n        (Tone::Success, \"Done\"),\n        (Tone::Danger, \"Failed\"),\n        (Tone::Warning, \"Check this\"),\n        (Tone::Info, \"For your information\"),\n    ];\n    let mut line = row().justify_around();\n    for (i, (tone, title)) in marks.into_iter().enumerate() {\n        let id = SharedString::from(format!(\"fb-result-{i}\"));\n        line = line.child(ResultView::new(id, tone, title).motion(motion));\n    }\n    column().child(motions).child(line).into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "MultiStepLoader",
+  "summary": "Stages ticking off",
+  "code": "fn steps(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (motion, motions) = arrival(window, cx);\n    let step = keyed(\"step\", window, cx, || 1usize);\n    let current = *step.read(cx);\n    let names = [\n        \"Reading files\",\n        \"Installing packages\",\n        \"Compiling\",\n        \"Running tests\",\n        \"Packaging\",\n        \"Publishing\",\n    ];\n    column()\n        .child(motions)\n        .child(\n            MultiStepLoader::new(\"fb-steps\", names)\n                .current(current)\n                .motion(motion),\n        )\n        .child(\n            row().child(\n                Button::new(\"fb-next\")\n                    .label(if current >= names.len() {\n                        \"Restart\"\n                    } else {\n                        \"Next step\"\n                    })\n                    .on_click(move |_, _, cx| {\n                        update(&step, cx, |s| *s = if *s >= names.len() { 0 } else { *s + 1 })\n                    }),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "StatusDot",
+  "summary": "Live indicators",
+  "code": "fn status(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .gap_6()\n        .child(StatusDot::new(\"fb-d1\", Tone::Success).pulse(true).label(\"Online\"))\n        .child(StatusDot::new(\"fb-d2\", Tone::Warning).label(\"Away\"))\n        .child(StatusDot::new(\"fb-d3\", Tone::Danger).pulse(true).label(\"Down\"))\n        .child(StatusDot::new(\"fb-d4\", Tone::Neutral).label(\"Offline\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Feedback",
+  "name": "LiquidGauge",
+  "summary": "A filling vessel",
+  "code": "fn liquid(window: &mut Window, cx: &mut App) -> AnyElement {\n    let (tone, tones) = choice(\"tone\", TONE_NAMES, 4, window, cx);\n    let (motion, motions) = arrival(window, cx);\n    let (value, buttons) = stepper(window, cx);\n    column()\n        .child(tones)\n        .child(motions)\n        .child(\n            row()\n                .child(\n                    LiquidGauge::new(\"fb-l1\")\n                        .value(value)\n                        .tone(TONES[tone])\n                        .motion(motion),\n                )\n                .child(\n                    LiquidGauge::new(\"fb-l2\")\n                        .value(value)\n                        .tone(TONES[tone])\n                        .diameter(160.0)\n                        .motion(motion),\n                ),\n        )\n        .child(buttons)\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "Typewriter",
+  "summary": "Types, pauses, deletes and types again",
+  "code": "fn typewriter(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"typewriter\", window, cx, |run| {\n        column()\n            .child(Typewriter::new((\"tfx-type\", run)).text(\"Native text, typed one letter at a time.\"))\n            .child(\n                Typewriter::new((\"tfx-type-loop\", run))\n                    .text(\"Build dashboards.\")\n                    .text(\"Ship desktop apps.\")\n                    .text(\"Skip the webview.\")\n                    .looping(),\n            )\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "TextGenerate",
+  "summary": "Words appear one by one",
+  "code": "fn generate(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"generate\", window, cx, |run| {\n        TextGenerate::new(\n            (\"tfx-generate\", run),\n            \"Every word fades in and settles a few pixels upward, so a paragraph reads as if it were being written for you.\",\n        )\n        .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "FlipWords",
+  "summary": "A word that keeps changing",
+  "code": "fn flip_words(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    row()\n        .child(div().text_size(px(24.0)).child(\"Make it\"))\n        .child(FlipWords::new(\n            \"tfx-flip\",\n            [\"faster\", \"smoother\", \"native\", \"yours\"],\n        ))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "NumberTicker",
+  "summary": "Counts up to each new value",
+  "code": "fn ticker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let target = keyed(\"target\", window, cx, || 12480.0f32);\n    let value = *target.read(cx);\n    column()\n        .child(\n            row()\n                .gap_8()\n                .child(NumberTicker::new(\"tfx-ticker-users\", value))\n                .child(\n                    NumberTicker::new(\"tfx-ticker-money\", value / 7.0)\n                        .decimals(2)\n                        .prefix(\"$\"),\n                )\n                .child(NumberTicker::new(\"tfx-ticker-rate\", value / 250.0).suffix(\"%\")),\n        )\n        .child(\n            row().child(\n                Button::new(\"tfx-ticker-more\")\n                    .label(\"New value\")\n                    .size(Size::Sm)\n                    .on_click(move |_, _, cx| update(&target, cx, |v| *v = (*v * 1.37) % 24000.0 + 500.0)),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "RollingDigits",
+  "summary": "Odometer digits",
+  "code": "fn rolling(window: &mut Window, cx: &mut App) -> AnyElement {\n    let number = keyed(\"number\", window, cx, || 4096u64);\n    let value = *number.read(cx);\n    column()\n        .child(row().child(RollingDigits::new(\"tfx-rolling\", value).min_digits(5).size(34.0)))\n        .child(\n            row()\n                .child({\n                    let number = number.clone();\n                    Button::new(\"tfx-rolling-one\")\n                        .label(\"+1\")\n                        .size(Size::Sm)\n                        .on_click(move |_, _, cx| update(&number, cx, |v| *v += 1))\n                })\n                .child(\n                    Button::new(\"tfx-rolling-jump\")\n                        .label(\"+1,234\")\n                        .variant(ButtonVariant::Secondary)\n                        .size(Size::Sm)\n                        .on_click(move |_, _, cx| update(&number, cx, |v| *v += 1234)),\n                ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "SplitText",
+  "summary": "Letters rise into place",
+  "code": "fn split(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"split\", window, cx, |run| {\n        SplitText::new((\"tfx-split\", run), \"Hello, one letter after another\").into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "GradientText",
+  "summary": "Theme colours across the text",
+  "code": "fn gradient(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    column()\n        .child(GradientText::new(\"tfx-gradient\", \"A still gradient headline\"))\n        .child(GradientText::new(\"tfx-gradient-moving\", \"And one that drifts\").animated())\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "ShinyText",
+  "summary": "A passing band of light",
+  "code": "fn shiny(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    ShinyText::new(\"tfx-shiny\", \"Thinking about your question...\").into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "GlitchText",
+  "summary": "Bursts of colour split and torn lines",
+  "code": "fn glitch(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    row()\n        .child(GlitchText::new(\"tfx-glitch\", \"SYSTEM FAULT\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "DecryptedText",
+  "summary": "Scrambled characters settle",
+  "code": "fn decrypted(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"decrypted\", window, cx, |run| {\n        DecryptedText::new((\"tfx-decrypted\", run), \"Access granted. Welcome back, operator.\")\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "WaveText",
+  "summary": "Letters ride a wave",
+  "code": "fn wave(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    WaveText::new(\"tfx-wave\", \"Riding the wave\").into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "MarkerHighlight",
+  "summary": "A marker stroke drawn behind words",
+  "code": "fn marker(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"marker\", window, cx, |run| {\n        row()\n            .text_size(px(18.0))\n            .child(\"Ship the\")\n            .child(MarkerHighlight::new((\"tfx-marker\", run), \"important part\"))\n            .child(\"first, then\")\n            .child(\n                MarkerHighlight::new((\"tfx-underline\", run), \"polish it\")\n                    .underline()\n                    .tone(Tone::Success)\n                    .delay(600),\n            )\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "SparklesText",
+  "summary": "Twinkles around a title",
+  "code": "fn sparkles(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    row()\n        .child(SparklesText::new(\"tfx-sparkles\", \"Brand new\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Text effects",
+  "name": "SplitFlap",
+  "summary": "Departure board",
+  "code": "fn split_flap(window: &mut Window, cx: &mut App) -> AnyElement {\n    const CITIES: [&str; 4] = [\"TUNIS 09:40\", \"OSLO 11:05\", \"KYOTO 13:30\", \"LIMA 18:55\"];\n    let city = keyed(\"city\", window, cx, || 0usize);\n    let index = *city.read(cx);\n    column()\n        .child(SplitFlap::new(\"tfx-flap\", CITIES[index % CITIES.len()]).cells(11))\n        .child(\n            row().child(\n                Button::new(\"tfx-flap-next\")\n                    .label(\"Next departure\")\n                    .size(Size::Sm)\n                    .on_click(move |_, _, cx| update(&city, cx, |c| *c += 1)),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "FadeIn",
+  "summary": "Fade and slide from any side",
+  "code": "fn fade_in(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"fade\", window, cx, |run, cx| {\n        row()\n            .child(FadeIn::new((\"mfx-fade-up\", run)).child(tile(\"From below\", cx)))\n            .child(\n                FadeIn::new((\"mfx-fade-left\", run))\n                    .from(Enter::Left)\n                    .delay(150)\n                    .child(tile(\"From the left\", cx)),\n            )\n            .child(\n                FadeIn::new((\"mfx-fade-down\", run))\n                    .from(Enter::Above)\n                    .delay(300)\n                    .child(tile(\"From above\", cx)),\n            )\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Stagger",
+  "summary": "Children arrive one after another",
+  "code": "fn stagger(window: &mut Window, cx: &mut App) -> AnyElement {\n    replayable(\"stagger\", window, cx, |run, cx| {\n        Stagger::new((\"mfx-stagger\", run))\n            .row()\n            .children(\n                [\"Plan\", \"Design\", \"Build\", \"Test\", \"Ship\"].map(|step| tile(step, cx).into_any_element()),\n            )\n            .into_any_element()\n    })\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Presence",
+  "summary": "Animates in, and out before leaving",
+  "code": "fn presence(window: &mut Window, cx: &mut App) -> AnyElement {\n    let open = keyed(\"open\", window, cx, || true);\n    let shown = *open.read(cx);\n    column()\n        .child(\n            row().child(\n                Button::new(\"mfx-presence-toggle\")\n                    .label(if shown { \"Hide\" } else { \"Show\" })\n                    .size(Size::Sm)\n                    .on_click(move |_, _, cx| update(&open, cx, |o| *o = !*o)),\n            ),\n        )\n        .child(\n            div().h(px(52.0)).child(\n                Presence::new(\"mfx-presence\")\n                    .open(shown)\n                    .child(row().child(tile(\"Saved to your library\", cx))),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Marquee",
+  "summary": "Endless scroll that stops under the pointer",
+  "code": "fn marquee(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    fn tags(names: &'static [&'static str]) -> impl Fn(&mut Window, &mut App) -> Vec<AnyElement> {\n        move |_, cx| {\n            names\n                .iter()\n                .map(|name| tile(*name, cx).into_any_element())\n                .collect()\n        }\n    }\n    column()\n        .child(Marquee::new(\n            \"mfx-marquee\",\n            tags(&[\"Fast\", \"Native\", \"Typed\", \"Themed\", \"Animated\"]),\n        ))\n        .child(\n            Marquee::new(\n                \"mfx-marquee-back\",\n                tags(&[\"Windows\", \"macOS\", \"Linux\", \"No webview\"]),\n            )\n            .reverse()\n            .speed(28.0),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "AnimatedList",
+  "summary": "New rows push the old ones down",
+  "code": "fn animated_list(window: &mut Window, cx: &mut App) -> AnyElement {\n    const NEWS: [(&str, &str); 4] = [\n        (\"credit-card\", \"Payment received\"),\n        (\"user\", \"New teammate joined\"),\n        (\"message-square\", \"Someone replied to you\"),\n        (\"cloud\", \"Backup finished\"),\n    ];\n    let feed = keyed(\"feed\", window, cx, || vec![2usize, 1, 0]);\n    let items = feed.read(cx).clone();\n    let t = cx.theme().clone();\n    let mut list = AnimatedList::new(\"mfx-list\");\n    for n in items {\n        let (icon, text) = NEWS[n % NEWS.len()];\n        list = list.item(\n            n.to_string(),\n            tile(text, cx)\n                .justify_start()\n                .gap_3()\n                .h_full()\n                .w_full()\n                .child(Icon::new(icon).color(t.accent)),\n        );\n    }\n    column()\n        .child(\n            row().child(\n                Button::new(\"mfx-list-add\")\n                    .label(\"Add notification\")\n                    .icon(\"plus\")\n                    .size(Size::Sm)\n                    .on_click(move |_, _, cx| {\n                        update(&feed, cx, |f| {\n                            let next = f.first().map_or(0, |n| n + 1);\n                            f.insert(0, next);\n                            f.truncate(8);\n                        })\n                    }),\n            ),\n        )\n        .child(div().w(px(340.0)).child(list))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "BorderBeam",
+  "summary": "A comet running round the border",
+  "code": "fn border_beam(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .child(BorderBeam::new(\"mfx-beam-border\").width(280.0).child(words(\n            \"Pro plan\",\n            \"Everything in Free, and unlimited projects.\",\n            cx,\n        )))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "ShineBorder",
+  "summary": "A shimmering border",
+  "code": "fn shine_border(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .child(ShineBorder::new(\"mfx-shine\").width(280.0).child(words(\n            \"Early access\",\n            \"The border keeps catching the light.\",\n            cx,\n        )))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "SpotlightCard",
+  "summary": "Light that follows the pointer",
+  "code": "fn spotlight(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .child(SpotlightCard::new(\"mfx-spot-a\").width(240.0).child(words(\n            \"Analytics\",\n            \"Move the pointer over this card.\",\n            cx,\n        )))\n        .child(SpotlightCard::new(\"mfx-spot-b\").width(240.0).child(words(\n            \"Automation\",\n            \"A soft light goes where you go.\",\n            cx,\n        )))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "GlowCard",
+  "summary": "Border lights up near the pointer",
+  "code": "fn glow(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .child(GlowCard::new(\"mfx-glow-a\").width(240.0).child(words(\n            \"Secure\",\n            \"The nearest edge lights up.\",\n            cx,\n        )))\n        .child(GlowCard::new(\"mfx-glow-b\").width(240.0).child(words(\n            \"Reliable\",\n            \"Try moving along the border.\",\n            cx,\n        )))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "LiftCard",
+  "summary": "Rises on hover",
+  "code": "fn lift(_window: &mut Window, cx: &mut App) -> AnyElement {\n    row()\n        .child(\n            LiftCard::new(\"mfx-lift-a\")\n                .width(220.0)\n                .child(words(\"Starter\", \"Hover to lift.\", cx)),\n        )\n        .child(\n            LiftCard::new(\"mfx-lift-b\")\n                .width(220.0)\n                .child(words(\"Studio\", \"The shadow deepens too.\", cx)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "FlipCard",
+  "summary": "Click to turn it over",
+  "code": "fn flip(_window: &mut Window, cx: &mut App) -> AnyElement {\n    let face = |title, body, cx: &App| words(title, body, cx).size_full().items_center().justify_center();\n    row()\n        .child(\n            FlipCard::new(\"mfx-flip\")\n                .front(face(\"Question\", \"Click to see the answer\", cx))\n                .back(face(\"Answer\", \"Forty two\", cx)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "CardStack",
+  "summary": "Click to deal the top card",
+  "code": "fn stack(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    CardStack::new(\"mfx-stack\", 4, |ix, _, cx| {\n        let (title, body) = [\n            (\"Monday\", \"Review the roadmap\"),\n            (\"Tuesday\", \"Pair on the renderer\"),\n            (\"Wednesday\", \"Write the docs\"),\n            (\"Thursday\", \"Release day\"),\n        ][ix % 4];\n        words(title, body, cx).p_4().into_any_element()\n    })\n    .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "ExpandableCard",
+  "summary": "Opens to show the details",
+  "code": "fn expandable(_window: &mut Window, cx: &mut App) -> AnyElement {\n    ExpandableCard::new(\"mfx-expand\", \"Order 1042\")\n        .subtitle(\"3 items, shipping tomorrow\")\n        .child(tile(\"Aluminium bracket x 12\", cx))\n        .child(tile(\"Spacer ring x 40\", cx))\n        .child(tile(\"Cover plate x 4\", cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Carousel",
+  "summary": "Arrows, dots, drag and autoplay",
+  "code": "fn carousel(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    div()\n        .w(px(440.0))\n        .child(\n            Carousel::new(\"mfx-carousel\", 4, |ix, _, cx| {\n                let t = cx.theme();\n                div()\n                    .size_full()\n                    .flex()\n                    .items_center()\n                    .justify_center()\n                    .bg(t.series(ix).opacity(0.18))\n                    .text_size(px(28.0))\n                    .font_weight(FontWeight::BOLD)\n                    .child(format!(\"Slide {}\", ix + 1))\n                    .into_any_element()\n            })\n            .autoplay(4.0),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "CompareSlider",
+  "summary": "Drag the divider between two views",
+  "code": "fn compare(_window: &mut Window, cx: &mut App) -> AnyElement {\n    let t = cx.theme().clone();\n    let side = |name: &'static str, fill: Hsla| {\n        div()\n            .size_full()\n            .flex()\n            .items_center()\n            .justify_center()\n            .bg(fill)\n            .text_size(px(22.0))\n            .font_weight(FontWeight::BOLD)\n            .child(name)\n    };\n    CompareSlider::new(\"mfx-compare\")\n        .before(side(\"Before the polish\", t.surface_sunken))\n        .after(side(\"After the polish\", motion::mix(t.surface, t.accent, 0.3)))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Confetti",
+  "summary": "A burst of paper",
+  "code": "fn confetti(window: &mut Window, cx: &mut App) -> AnyElement {\n    let fired = keyed(\"fired\", window, cx, || 0usize);\n    let count = *fired.read(cx);\n    div()\n        .flex()\n        .justify_center()\n        .py(px(60.0))\n        .child(\n            Confetti::new(\"mfx-confetti\").fire(count).child(\n                Button::new(\"mfx-confetti-fire\")\n                    .label(\"Celebrate\")\n                    .icon(\"party-popper\")\n                    .on_click(move |_, _, cx| update(&fired, cx, |n| *n += 1)),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Particles",
+  "summary": "Linked dots that avoid the pointer",
+  "code": "fn particles(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    Particles::new(\"mfx-particles\")\n        .child(\n            div()\n                .text_size(px(22.0))\n                .font_weight(FontWeight::BOLD)\n                .child(\"Move your pointer\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Meteors",
+  "summary": "Falling streaks",
+  "code": "fn meteors(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    Meteors::new(\"mfx-meteors\")\n        .child(\n            div()\n                .text_size(px(22.0))\n                .font_weight(FontWeight::BOLD)\n                .child(\"Meteor shower\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "OrbitingIcons",
+  "summary": "Icons circling on rings",
+  "code": "fn orbit(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    row()\n        .justify_center()\n        .child(\n            OrbitingIcons::new(\"mfx-orbit\")\n                .ring(60.0, 12.0, &[\"mail\", \"bell\", \"star\"])\n                .ring(108.0, -20.0, &[\"cloud\", \"database\", \"cpu\", \"globe\"]),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "AnimatedBeam",
+  "summary": "Light travelling between nodes",
+  "code": "fn beam(_window: &mut Window, cx: &mut App) -> AnyElement {\n    column()\n        .child(\n            AnimatedBeam::new(\"mfx-nodes\")\n                .node(0.08, 0.15, \"github\")\n                .node(0.08, 0.5, \"mail\")\n                .node(0.08, 0.85, \"database\")\n                .node(0.5, 0.5, \"sparkles\")\n                .node(0.92, 0.5, \"user\")\n                .link(0, 3, -30.0)\n                .link(1, 3, 0.0)\n                .link(2, 3, 30.0)\n                .link(3, 4, 0.0),\n        )\n        .child(label(\"Sources flow into the model, then on to you.\", cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Magnetic",
+  "summary": "Leans toward the pointer",
+  "code": "fn magnetic(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    row()\n        .child(Magnetic::new(\"mfx-magnet-a\").child(Button::new(\"mfx-magnet-button\").label(\"Come closer\")))\n        .child(\n            Magnetic::new(\"mfx-magnet-b\").strength(0.6).child(\n                Button::new(\"mfx-magnet-icon\")\n                    .icon(\"heart\")\n                    .variant(ButtonVariant::Soft)\n                    .size(Size::Lg)\n                    .pill(),\n            ),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Motion and cards",
+  "name": "Lens",
+  "summary": "A magnifying glass",
+  "code": "fn lens(_window: &mut Window, _cx: &mut App) -> AnyElement {\n    Lens::new(\"mfx-lens\", 360.0, 180.0, |scale, _, cx| {\n        let t = cx.theme();\n        let mut page = div().relative().size_full();\n        for y in 0..6 {\n            for x in 0..12 {\n                page = page.child(\n                    div()\n                        .absolute()\n                        .left(px((14.0 + x as f32 * 30.0) * scale))\n                        .top(px((12.0 + y as f32 * 30.0) * scale))\n                        .size(px(6.0 * scale))\n                        .rounded_full()\n                        .bg(t.series(x + y).opacity(0.6)),\n                );\n            }\n        }\n        page.child(\n            div()\n                .absolute()\n                .left(px(70.0 * scale))\n                .top(px(74.0 * scale))\n                .whitespace_nowrap()\n                .text_size(px(15.0 * scale))\n                .font_weight(FontWeight::BOLD)\n                .child(\"The details are in here\"),\n        )\n        .into_any_element()\n    })\n    .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Shader engine",
+  "summary": "Your own function of (u, v, time)",
+  "code": "fn engine(_: &mut Window, cx: &mut App) -> AnyElement {\n    let shade = |u: f32, v: f32, t: f32| {\n        let ring = (((u - 0.5).hypot(v - 0.5) * 30.0 - t * 3.0).sin() + 1.0) / 2.0;\n        [u * ring, v * ring, ring, 1.0]\n    };\n    let custom = Shader::new(\"custom\", shade)\n        .rounded_corners(12.0)\n        .w(px(260.0))\n        .h(px(150.0));\n    let still = Shader::new(\"still\", shade)\n        .animate(false)\n        .rounded_corners(12.0)\n        .w(px(260.0))\n        .h(px(150.0));\n    let fg = cx.theme().accent_fg;\n    let on_top = Shader::effect(\"on-top\", Effect::Aurora)\n        .rounded_corners(12.0)\n        .flex()\n        .flex_col()\n        .items_center()\n        .justify_center()\n        .w(px(260.0))\n        .h(px(150.0))\n        .text_color(fg)\n        .child(\n            div()\n                .text_size(px(20.0))\n                .font_weight(FontWeight::BOLD)\n                .child(\"Children on top\"),\n        )\n        .child(\"drawn over the shader\");\n    row()\n        .child(custom)\n        .child(still)\n        .child(on_top)\n        .child(label(\"middle: one still frame\", cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Aurora",
+  "summary": "Curtains of light",
+  "code": "fn aurora(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Aurora)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Plasma",
+  "summary": "Classic moving plasma",
+  "code": "fn plasma(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Plasma)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Waves",
+  "summary": "Layered rolling waves",
+  "code": "fn waves(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Waves)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Silk",
+  "summary": "Folding cloth with a sheen",
+  "code": "fn silk(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Silk)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Iridescence",
+  "summary": "Oil film; follows the mouse a little",
+  "code": "fn iridescence(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Iridescence)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "MetaBalls",
+  "summary": "Blobs that merge; the mouse adds one",
+  "code": "fn meta_balls(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::MetaBalls)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Vortex",
+  "summary": "Spiral arms",
+  "code": "fn vortex(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Vortex)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Starfield",
+  "summary": "Flying through stars; steer with the mouse",
+  "code": "fn starfield(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Starfield)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Noise / Grain",
+  "summary": "Film grain over a gradient",
+  "code": "fn grain(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Grain)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Dither",
+  "summary": "Ordered dithering of a moving cloud",
+  "code": "fn dither(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Dither)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "GridGlow",
+  "summary": "A grid lit around the mouse",
+  "code": "fn grid_glow(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::GridGlow)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "DotField",
+  "summary": "Dots that swell and move away from the mouse",
+  "code": "fn dot_field(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::DotField)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Ripple",
+  "summary": "Water rings; hover to make more",
+  "code": "fn ripple(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Ripple)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "LightRays",
+  "summary": "Beams from above",
+  "code": "fn light_rays(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::LightRays)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "Topography",
+  "summary": "Drifting contour lines",
+  "code": "fn topography(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::Topography)\n}"
+ },
+ {
+  "group": "Motion",
+  "page": "Backgrounds",
+  "name": "LiquidGlass",
+  "summary": "A bending lens, from BoardLocal; move the mouse",
+  "code": "fn liquid_glass(_: &mut Window, _: &mut App) -> AnyElement {\n    stage(Effect::LiquidGlass)\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "ChatBubble",
+  "summary": "User, assistant and system messages",
+  "code": "fn chat_bubble(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .child(ChatBubble::new(\"system\", ChatRole::System).text(\"Conversation started\"))\n        .child(\n            ChatBubble::new(\"user\", ChatRole::User)\n                .text(\"How do I animate a knob in GPUI?\")\n                .time(\"09:41\"),\n        )\n        .child(\n            ChatBubble::new(\"assistant\", ChatRole::Assistant)\n                .name(\"Assistant\")\n                .time(\"09:41\")\n                .text(\"Give the element a spring and move its left edge to the new target.\")\n                .copyable(),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "MessageList",
+  "summary": "Stays at the newest message",
+  "code": "fn message_list(window: &mut Window, cx: &mut App) -> AnyElement {\n    let count = keyed(\"count\", window, cx, || 3usize);\n    let shown = *count.read(cx);\n    let mut list = MessageList::new(\"list\").h(px(240.0));\n    for i in 0..shown {\n        let role = if i % 2 == 0 {\n            ChatRole::User\n        } else {\n            ChatRole::Assistant\n        };\n        list = list.child(ChatBubble::new((\"message\", i), role).text(format!(\"Message number {}\", i + 1)));\n    }\n    column()\n        .child(list)\n        .child(\n            Button::new(\"add\")\n                .label(\"Add a message\")\n                .icon(\"sparkles\")\n                .size(Size::Sm)\n                .variant(ButtonVariant::Secondary)\n                .on_click(move |_, _, cx| update(&count, cx, |c| *c += 1)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "PromptInput",
+  "summary": "Enter sends, Shift+Enter breaks the line",
+  "code": "fn prompt_input(window: &mut Window, cx: &mut App) -> AnyElement {\n    let sent = keyed(\"sent\", window, cx, SharedString::default);\n    let busy = keyed(\"busy\", window, cx, || false);\n    let files = keyed(\"files\", window, cx, || vec![SharedString::from(\"drawing.step\")]);\n    let (last, is_busy, names) = (sent.read(cx).clone(), *busy.read(cx), files.read(cx).clone());\n    let (submit_busy, stop_busy) = (busy.clone(), busy.clone());\n    let (add, remove) = (files.clone(), files.clone());\n    column()\n        .child(\n            PromptInput::new(\"prompt\")\n                .busy(is_busy)\n                .attachments(names)\n                .on_attach(move |_, cx| {\n                    update(&add, cx, |f| {\n                        let name = format!(\"file-{}.pdf\", f.len() + 1);\n                        f.push(name.into());\n                    })\n                })\n                .on_remove_attachment(move |ix, _, cx| {\n                    let ix = *ix;\n                    update(&remove, cx, |f| {\n                        if ix < f.len() {\n                            f.remove(ix);\n                        }\n                    })\n                })\n                .on_submit(move |text, _, cx| {\n                    let text = text.clone();\n                    update(&sent, cx, |s| *s = text);\n                    update(&submit_busy, cx, |b| *b = true);\n                })\n                .on_stop(move |_, cx| update(&stop_busy, cx, |b| *b = false))\n                .child(ModelSelector::new(\"in-prompt\", models())),\n        )\n        .when(!last.is_empty(), |d| d.child(label(format!(\"Sent: {last}\"), cx)))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "SuggestionChips",
+  "summary": "Follow-ups that arrive one by one",
+  "code": "fn suggestion_chips(window: &mut Window, cx: &mut App) -> AnyElement {\n    let picked = keyed(\"picked\", window, cx, SharedString::default);\n    let last = picked.read(cx).clone();\n    column()\n        .child(\n            SuggestionChips::new(\n                \"chips\",\n                [\"Explain this\", \"Make it shorter\", \"Add a test\", \"Show an example\"],\n            )\n            .on_select(move |text, _, cx| {\n                let text = text.clone();\n                update(&picked, cx, |p| *p = text);\n            }),\n        )\n        .when(!last.is_empty(), |d| {\n            d.child(label(format!(\"Picked: {last}\"), cx))\n        })\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "ThinkingIndicator",
+  "summary": "Hopping dots and a shimmering label",
+  "code": "fn thinking(_: &mut Window, _: &mut App) -> AnyElement {\n    row()\n        .gap_8()\n        .child(ThinkingIndicator::new(\"plain\"))\n        .child(ThinkingIndicator::new(\"searching\").label(\"Searching the codebase\"))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "StreamingText",
+  "summary": "An answer writing itself",
+  "code": "fn streaming(window: &mut Window, cx: &mut App) -> AnyElement {\n    let run = keyed(\"run\", window, cx, || 0usize);\n    let n = *run.read(cx);\n    column()\n        .child(StreamingText::new(\n            (\"stream\", n),\n            \"A spring keeps its velocity when the target moves, so quick repeated clicks \\\n             stay smooth instead of restarting from zero each time.\",\n        ))\n        .child(\n            Button::new(\"again\")\n                .label(\"Play again\")\n                .icon(\"rotate-ccw\")\n                .size(Size::Sm)\n                .variant(ButtonVariant::Secondary)\n                .on_click(move |_, _, cx| update(&run, cx, |r| *r += 1)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "ReasoningPanel",
+  "summary": "Folds away when finished",
+  "code": "fn reasoning(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .child(\n            ReasoningPanel::new(\n                \"done\",\n                \"The question is about animation. A tween restarts on every change, a spring \\\n                 does not, so a spring is the better answer here.\",\n            )\n            .seconds(4),\n        )\n        .child(\n            ReasoningPanel::new(\"running\", \"Comparing the two ways of animating the knob...\").running(true),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "ToolCallCard",
+  "summary": "What the agent ran; click to open",
+  "code": "fn tool_calls(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .child(\n            ToolCallCard::new(\"read\", \"read_file\")\n                .summary(\"src/motion.rs\")\n                .status(ToolStatus::Done)\n                .input(\"{ \\\"path\\\": \\\"src/motion.rs\\\" }\")\n                .output(\"162 lines\"),\n        )\n        .child(\n            ToolCallCard::new(\"search\", \"search\")\n                .summary(\"with_spring\")\n                .status(ToolStatus::Running)\n                .input(\"{ \\\"query\\\": \\\"with_spring\\\" }\"),\n        )\n        .child(\n            ToolCallCard::new(\"write\", \"write_file\")\n                .summary(\"src/knob.rs\")\n                .status(ToolStatus::Failed)\n                .output(\"Permission denied\"),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "PlanSteps",
+  "summary": "Progress through a plan",
+  "code": "fn plan(window: &mut Window, cx: &mut App) -> AnyElement {\n    let at = keyed(\"at\", window, cx, || 1usize);\n    let now = *at.read(cx);\n    let mut steps = PlanSteps::new(\"plan\");\n    for (ix, title) in [\"Read the code\", \"Write the component\", \"Add a demo\", \"Review\"]\n        .into_iter()\n        .enumerate()\n    {\n        let status = match ix.cmp(&now) {\n            std::cmp::Ordering::Less => ToolStatus::Done,\n            std::cmp::Ordering::Equal => ToolStatus::Running,\n            std::cmp::Ordering::Greater => ToolStatus::Pending,\n        };\n        steps = steps.step(title, status);\n        if ix == 1 {\n            steps = steps.detail(\"crates/glint/src/components\");\n        }\n    }\n    column()\n        .child(steps)\n        .child(\n            Button::new(\"next\")\n                .label(\"Next step\")\n                .size(Size::Sm)\n                .variant(ButtonVariant::Secondary)\n                .on_click(move |_, _, cx| update(&at, cx, |a| *a = (*a + 1) % 5)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "SourcesList",
+  "summary": "Where the answer came from",
+  "code": "fn sources(_: &mut Window, _: &mut App) -> AnyElement {\n    SourcesList::new(\"sources\", some_sources()).into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "InlineCitation",
+  "summary": "Hover a number to see its source",
+  "code": "fn citation(_: &mut Window, _: &mut App) -> AnyElement {\n    let mut found = some_sources().into_iter();\n    let mut sentence = div().flex().flex_wrap().items_center().gap_1().pt(px(100.0));\n    for (ix, part) in [\n        \"GPUI draws on the graphics card\",\n        \"and a damped spring gives movement its feel\",\n    ]\n    .into_iter()\n    .enumerate()\n    {\n        for word in part.split(' ') {\n            sentence = sentence.child(word);\n        }\n        if let Some(source) = found.next() {\n            sentence = sentence.child(InlineCitation::new((\"cite\", ix), ix + 1, source));\n        }\n    }\n    sentence.into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "ModelSelector",
+  "summary": "A compact model dropdown",
+  "code": "fn model_selector(window: &mut Window, cx: &mut App) -> AnyElement {\n    let model = keyed(\"model\", window, cx, || 1usize);\n    let current = *model.read(cx);\n    row()\n        .child(\n            ModelSelector::new(\"models\", models())\n                .selected(current)\n                .on_change(move |ix, _, cx| {\n                    let ix = *ix;\n                    update(&model, cx, |m| *m = ix);\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "Terminal",
+  "summary": "Typed output with replay and copy",
+  "code": "fn terminal(_: &mut Window, _: &mut App) -> AnyElement {\n    Terminal::new(\n        \"terminal\",\n        [\n            TermLine::Command(\"cargo test\".into()),\n            TermLine::Output(\"   Compiling glint v0.1.0\".into()),\n            TermLine::Output(\"    Running unittests src/lib.rs\".into()),\n            TermLine::Success(\"test result: ok. 12 passed; 0 failed\".into()),\n            TermLine::Command(\"git push\".into()),\n            TermLine::Error(\"error: failed to push some refs\".into()),\n        ],\n    )\n    .title(\"glint-ui\")\n    .typing(true)\n    .height(170.0)\n    .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "TestResults",
+  "summary": "A test run; open a failure",
+  "code": "fn test_results(_: &mut Window, _: &mut App) -> AnyElement {\n    TestResults::new(\n        \"results\",\n        [\n            TestCase::new(\"motion::lerp\", TestStatus::Passed, 2),\n            TestCase::new(\"motion::stagger\", TestStatus::Passed, 3),\n            TestCase::new(\"theme::series_wraps\", TestStatus::Failed, 14)\n                .message(\"assertion failed: left == right\\n  left: 7\\n right: 8\"),\n            TestCase::new(\"overlay::flips\", TestStatus::Skipped, 0),\n            TestCase::new(\"presence::unmounts\", TestStatus::Passed, 221),\n        ],\n    )\n    .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "VoicePill",
+  "summary": "The voice capsule from BoardLocal",
+  "code": "fn voice_pill(window: &mut Window, cx: &mut App) -> AnyElement {\n    let at = keyed(\"phase\", window, cx, || 0usize);\n    let now = *at.read(cx);\n    let phase = match now {\n        0 | 1 => VoicePhase::Listening,\n        2 => VoicePhase::Thinking,\n        3 => VoicePhase::Done {\n            said: \"add a card for the invoice\".into(),\n            did: \"Card added\".into(),\n        },\n        _ => VoicePhase::Problem(\"No microphone found\".into()),\n    };\n    let mut pill = VoicePill::new(\"pill\", phase).level(0.6);\n    if now == 1 {\n        pill = pill.words(\"add a card for the invoice\");\n    }\n    column()\n        .items_center()\n        .child(div().flex().items_center().h(px(70.0)).child(pill))\n        .child(\n            Button::new(\"change\")\n                .label(\"Next state\")\n                .icon(\"mic\")\n                .size(Size::Sm)\n                .variant(ButtonVariant::Secondary)\n                .on_click(move |_, _, cx| update(&at, cx, |a| *a = (*a + 1) % 5)),\n        )\n        .into_any_element()\n}"
+ }
+]

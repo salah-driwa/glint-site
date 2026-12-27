@@ -7,8 +7,12 @@ $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path 
 
 Push-Location $glint
 try {
+    # The app is public: keep this machine's folder names out of its panic messages.
+    $env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$env:USERPROFILE=~", "--remap-path-prefix=$glint=glint") -join [char]0x1f
     cargo build -p gallery --release --target wasm32-unknown-unknown
-    if ($LASTEXITCODE) { throw "web build failed" }
+    $failed = $LASTEXITCODE
+    Remove-Item Env:CARGO_ENCODED_RUSTFLAGS
+    if ($failed) { throw "web build failed" }
     cargo build -p gallery
     if ($LASTEXITCODE) { throw "native build failed" }
     $env:GLINT_MANIFEST = Join-Path $site "demos.json"

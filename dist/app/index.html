@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glint preview</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101014; color: #9a9aa8; }
+  canvas { display: block; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; font: 13px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="status">Loading Glint…</div>
+<script type="module">
+  const status = document.getElementById("status");
+  try {
+    const { default: init } = await import("./gallery.js");
+    await init();
+    status.remove();
+  } catch (error) {
+    console.error(error);
+    status.textContent = "This preview needs a browser with WebGPU or WebGL2.";
+  }
+</script>
+</body>
+</html>

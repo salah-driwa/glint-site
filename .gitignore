@@ -1,7 +1,6 @@
-# Built from the glint-ui repo by build.ps1.
+# Built by build.ps1. Only dist/ is committed: Netlify publishes it on push.
 /app/gallery.js
 /app/gallery_bg.wasm
 /app/assets/
 /demos.json
 .netlify/
-/dist/
