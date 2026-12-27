@@ -55,7 +55,6 @@ function pages() {
 function sidebar() {
   const nav = byId("nav");
   const selected = current();
-  if (selected) open.add(selected.page);
   const home = element("a", { href: "#", className: "top-link" }, icon("house"), "Introduction");
   if (!selected) home.setAttribute("aria-current", "page");
   nav.replaceChildren(home);
@@ -143,6 +142,8 @@ function showTab(name) {
 
 function show() {
   const demo = current();
+  // Arriving at a component opens its group; after that the group is the visitor's to close.
+  if (demo) open.add(demo.page);
   byId("home").hidden = Boolean(demo);
   byId("component").hidden = !demo;
   document.title = demo ? `${demo.name} · Glint` : "Glint: components for GPUI";
