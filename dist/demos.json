@@ -337,6 +337,20 @@
  },
  {
   "group": "Forms",
+  "page": "Inputs",
+  "name": "Label",
+  "summary": "Names a control; required or optional",
+  "code": "fn labels(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .child(Label::new(\"Email\").required())\n        .child(Label::new(\"Company\").note(\"optional\"))\n        .child(Label::new(\"Password\").icon(\"lock\"))\n        .child(Label::new(\"Disabled\").disabled())\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Inputs",
+  "name": "CodeEditor",
+  "summary": "Line numbers, indent guides and search",
+  "code": "fn code_editor(_: &mut Window, _: &mut App) -> AnyElement {\n    CodeEditor::new(\"editor\")\n        .title(\"main.rs\")\n        .language(\"rust\")\n        .default_value(\"fn main() {\\n    let parts = vec![\\\"wing\\\", \\\"rib\\\"];\\n    for part in &parts {\\n        println!(\\\"{part}\\\");\\n    }\\n}\\n\")\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
   "page": "Pickers",
   "name": "Select",
   "summary": "Slides open, arrows and enter work",
@@ -404,6 +418,13 @@
   "name": "EmojiPicker",
   "summary": "Tabs with a gliding underline",
   "code": "fn emoji_picker(window: &mut Window, cx: &mut App) -> AnyElement {\n    let chosen = keyed(\"emoji\", window, cx, || None::<SharedString>);\n    let now = chosen.read(cx).clone();\n    row()\n        .child(EmojiPicker::new(\"pick\").selected(now).on_change(move |v, _, cx| {\n            let v = v.clone();\n            update(&chosen, cx, |s| *s = Some(v))\n        }))\n        .child(label(\"Choose a reaction\", cx))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Forms",
+  "page": "Pickers",
+  "name": "Autocomplete",
+  "summary": "Suggestions while you type",
+  "code": "fn autocomplete(window: &mut Window, cx: &mut App) -> AnyElement {\n    let typed = keyed(\"typed\", window, cx, SharedString::default);\n    let value = typed.read(cx).clone();\n    column()\n        .h(px(260.0))\n        .child(\n            Autocomplete::new(\"fruit\")\n                .placeholder(\"Type a fruit\")\n                .options([\"Apple\", \"Apricot\", \"Banana\", \"Blackberry\", \"Cherry\", \"Grape\", \"Mango\", \"Orange\", \"Peach\", \"Pear\", \"Pineapple\"])\n                .on_change(move |v, _, cx| {\n                    let v = v.clone();\n                    update(&typed, cx, |s| *s = v)\n                }),\n        )\n        .child(label(format!(\"Value: {value}\"), cx))\n        .into_any_element()\n}"
  },
  {
   "group": "Forms",
@@ -610,6 +631,20 @@
  },
  {
   "group": "Structure",
+  "page": "Layout",
+  "name": "Settings",
+  "summary": "Pages down the side, rows beside them",
+  "code": "fn settings(window: &mut Window, cx: &mut App) -> AnyElement {\n    let flags = keyed(\"flags\", window, cx, || [true, false, true, false]);\n    let now = *flags.read(cx);\n    let switch = |ix: usize| {\n        let flags = flags.clone();\n        Switch::new((\"flag\", ix))\n            .checked(now[ix])\n            .on_change(move |on, _, cx| {\n                let on = *on;\n                update(&flags, cx, |f| f[ix] = on)\n            })\n    };\n    Settings::new(\"settings\")\n        .page(\"Appearance\", \"palette\", [\n            SettingRow::new(\"Dark mode\", switch(0)).description(\"Easier on the eyes at night\"),\n            SettingRow::new(\"Compact rows\", switch(1)).description(\"Fit more on the screen\"),\n        ])\n        .page(\"Notifications\", \"bell\", [\n            SettingRow::new(\"Desktop alerts\", switch(2)),\n            SettingRow::new(\"Sounds\", switch(3)).description(\"Play a sound for new messages\"),\n        ])\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Layout",
+  "name": "DockLayout",
+  "summary": "Drag tabs between areas, drag edges to resize",
+  "code": "fn dock_layout(_: &mut Window, _: &mut App) -> AnyElement {\n    let lines = |items: &'static [&'static str]| {\n        move |_: &mut Window, _: &mut App| column().gap(px(4.0)).children(items.iter().map(|i| div().child(*i)))\n    };\n    DockLayout::new(\"dock\")\n        .panel(DockSide::Left, \"Files\", lines(&[\"src\", \"  main.rs\", \"  lib.rs\", \"Cargo.toml\"]))\n        .panel(DockSide::Center, \"Editor\", lines(&[\"fn main() {\", \"    run();\", \"}\"]))\n        .panel(DockSide::Right, \"Outline\", lines(&[\"main\", \"run\"]))\n        .panel(DockSide::Bottom, \"Terminal\", lines(&[\"$ cargo run\", \"Finished in 2.1s\"]))\n        .panel(DockSide::Bottom, \"Problems\", lines(&[\"No problems\"]))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
   "page": "Navigation",
   "name": "Tabs",
   "summary": "A marker that slides: underline or pill",
@@ -691,6 +726,20 @@
   "name": "BackToTop",
   "summary": "Scroll the list, then ride back up",
   "code": "fn back_to_top(window: &mut Window, cx: &mut App) -> AnyElement {\n    let scroll = keyed(\"scroll\", window, cx, ScrollHandle::new).read(cx).clone();\n    let t = cx.theme().clone();\n    let mut list = div()\n        .id(\"list\")\n        .h(px(220.0))\n        .p_3()\n        .flex()\n        .flex_col()\n        .gap_2()\n        .overflow_y_scroll()\n        .track_scroll(&scroll);\n    for n in 1..=40 {\n        list = list.child(div().flex_none().child(format!(\"Row {n}\")));\n    }\n    div()\n        .relative()\n        .rounded(px(t.radius))\n        .border_1()\n        .border_color(t.border)\n        .child(list)\n        .child(BackToTop::new(\"top\", &scroll).threshold(80.0))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "Toolbar",
+  "summary": "Icon tools with tooltips and toggles",
+  "code": "fn toolbar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let on = keyed(\"on\", window, cx, || vec![0usize]);\n    let active = on.read(cx).clone();\n    column()\n        .h(px(90.0))\n        .justify_end()\n        .items_start()\n        .child(\n            Toolbar::new(\"tools\")\n                .tool(\"star\", \"Favourite\")\n                .tool(\"eye\", \"Preview\")\n                .tool(\"bell\", \"Notify\")\n                .divider()\n                .tool(\"copy\", \"Copy\")\n                .tool(\"search\", \"Find\")\n                .active(active)\n                .on_action(move |ix, _, cx| {\n                    let ix = *ix;\n                    update(&on, cx, |on| {\n                        match on.iter().position(|v| *v == ix) {\n                            Some(at) => {\n                                on.remove(at);\n                            }\n                            None => on.push(ix),\n                        }\n                    })\n                }),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Structure",
+  "page": "Navigation",
+  "name": "StatusBar",
+  "summary": "The strip at the bottom of a window",
+  "code": "fn status_bar(window: &mut Window, cx: &mut App) -> AnyElement {\n    let problems = keyed(\"problems\", window, cx, || 2usize);\n    let count = *problems.read(cx);\n    StatusBar::new(\"status\")\n        .left(StatusItem::new(\"main\").icon(\"folder\"))\n        .left(\n            StatusItem::new(format!(\"{count} problems\"))\n                .icon(\"triangle-alert\")\n                .tone(if count > 0 { Tone::Warning } else { Tone::Success })\n                .on_click(move |_, cx| update(&problems, cx, |p| *p = p.checked_sub(1).unwrap_or(3))),\n        )\n        .right(StatusItem::new(\"Ln 12, Col 4\"))\n        .right(StatusItem::new(\"UTF-8\"))\n        .right(StatusItem::new(\"Ready\").icon(\"check\").tone(Tone::Success))\n        .into_any_element()\n}"
  },
  {
   "group": "Structure",
@@ -936,6 +985,13 @@
   "name": "SwipeRow",
   "summary": "Drag a row left for actions",
   "code": "fn swipe(window: &mut Window, cx: &mut App) -> AnyElement {\n    let last = keyed(\"last\", window, cx, || {\n        SharedString::from(\"Swipe a row to the left\")\n    });\n    let message = last.read(cx).clone();\n    let (motion, motions) = arrival(window, cx);\n    let mut list = column().w(px(360.0)).gap_2().child(motions);\n    for (ix, (name, team, _)) in PEOPLE.into_iter().take(3).enumerate() {\n        let (archive, delete) = (last.clone(), last.clone());\n        list = list.child(\n            SwipeRow::new(name)\n                .motion(motion)\n                .index(ix, 3)\n                .action(SwipeAction::new(\"archive\", \"Archive\", move |_, cx| {\n                    update(&archive, cx, |m| *m = format!(\"Archived {name}\").into())\n                }))\n                .action(\n                    SwipeAction::new(\"trash\", \"Delete\", move |_, cx| {\n                        update(&delete, cx, |m| *m = format!(\"Deleted {name}\").into())\n                    })\n                    .tone(Tone::Danger),\n                )\n                .child(Avatar::new(name).size(32.0))\n                .child(column().gap_0().child(name).child(team)),\n        );\n    }\n    list.child(label(message, cx)).into_any_element()\n}"
+ },
+ {
+  "group": "Data",
+  "page": "Data display",
+  "name": "Picture",
+  "summary": "An image with loading and fallback states",
+  "code": "fn pictures(_: &mut Window, _: &mut App) -> AnyElement {\n    let art = std::sync::Arc::new(gpui::Image::from_bytes(\n        gpui::ImageFormat::Svg,\n        br##\"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"320\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8b7cff\"/><stop offset=\"1\" stop-color=\"#35c4dc\"/></linearGradient></defs><rect width=\"480\" height=\"320\" fill=\"url(#g)\"/><circle cx=\"360\" cy=\"90\" r=\"44\" fill=\"#fff\" fill-opacity=\".8\"/><path d=\"M0 320 160 140 270 260 340 190 480 320Z\" fill=\"#1b1740\"/></svg>\"##.to_vec(),\n    ));\n    row()\n        .child(Picture::new(\"art\", art).size(240.0, 160.0).caption(\"Loaded\"))\n        .child(Picture::new(\"gone\", \"no-such-picture.png\").size(160.0, 160.0).caption(\"Fallback\"))\n        .into_any_element()\n}"
  },
  {
   "group": "Data",
@@ -1615,5 +1671,26 @@
   "name": "VoicePill",
   "summary": "The voice capsule from BoardLocal",
   "code": "fn voice_pill(window: &mut Window, cx: &mut App) -> AnyElement {\n    let at = keyed(\"phase\", window, cx, || 0usize);\n    let now = *at.read(cx);\n    let phase = match now {\n        0 | 1 => VoicePhase::Listening,\n        2 => VoicePhase::Thinking,\n        3 => VoicePhase::Done {\n            said: \"add a card for the invoice\".into(),\n            did: \"Card added\".into(),\n        },\n        _ => VoicePhase::Problem(\"No microphone found\".into()),\n    };\n    let mut pill = VoicePill::new(\"pill\", phase).level(0.6);\n    if now == 1 {\n        pill = pill.words(\"add a card for the invoice\");\n    }\n    column()\n        .items_center()\n        .child(div().flex().items_center().h(px(70.0)).child(pill))\n        .child(\n            Button::new(\"change\")\n                .label(\"Next state\")\n                .icon(\"mic\")\n                .size(Size::Sm)\n                .variant(ButtonVariant::Secondary)\n                .on_click(move |_, _, cx| update(&at, cx, |a| *a = (*a + 1) % 5)),\n        )\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "Attachment",
+  "summary": "Files with upload, failure and remove",
+  "code": "fn attachments(window: &mut Window, cx: &mut App) -> AnyElement {\n    let gone = keyed(\"gone\", window, cx, Vec::<usize>::new);\n    let retried = keyed(\"retried\", window, cx, || false);\n    let files = [\n        (\"brief.pdf\", \"PDF \u00b7 1.2 MB\", \"file-text\", Upload::Done),\n        (\"render.png\", \"Image \u00b7 4.8 MB\", \"image\", Upload::Sending(0.62)),\n        (\"scan.zip\", \"ZIP \u00b7 31 MB\", \"file\", Upload::Failed(\"Larger than 20 MB\".into())),\n    ];\n    let mut list = column();\n    for (ix, (name, meta, icon, state)) in files.into_iter().enumerate() {\n        if gone.read(cx).contains(&ix) {\n            continue;\n        }\n        let (gone, retried_now) = (gone.clone(), retried.clone());\n        let state = match state {\n            Upload::Failed(_) if *retried.read(cx) => Upload::Sending(0.1),\n            other => other,\n        };\n        list = list.child(\n            Attachment::new((\"file\", ix), name)\n                .meta(meta)\n                .icon(icon)\n                .state(state)\n                .on_retry(move |_, cx| update(&retried_now, cx, |r| *r = true))\n                .on_remove(move |_, cx| update(&gone, cx, |g| g.push(ix))),\n        );\n    }\n    list.into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "Marker",
+  "summary": "Quiet rows between messages",
+  "code": "fn markers(_: &mut Window, _: &mut App) -> AnyElement {\n    column()\n        .w_full()\n        .child(Marker::new(\"Ana joined the conversation\").icon(\"user\"))\n        .child(Marker::new(\"Today\").kind(MarkerKind::Separator))\n        .child(Marker::new(\"Unread messages\").kind(MarkerKind::Separator).tone(Tone::Accent))\n        .child(Marker::new(\"Messages are end-to-end encrypted\").icon(\"lock\").kind(MarkerKind::Bordered))\n        .into_any_element()\n}"
+ },
+ {
+  "group": "Apps",
+  "page": "AI and chat",
+  "name": "Questionnaire",
+  "summary": "One question at a time",
+  "code": "fn questionnaire(window: &mut Window, cx: &mut App) -> AnyElement {\n    let sent = keyed(\"sent\", window, cx, || false);\n    let finished = *sent.read(cx);\n    column()\n        .w(px(360.0))\n        .child(\n            Questionnaire::new(\"plan\")\n                .question(\"What are you building?\", [\"A desktop tool\", \"A dashboard\", \"A game launcher\"])\n                .question(\"Which theme should it use?\", [\"Dark\", \"Light\", \"Follow the system\"])\n                .question(\"How much motion?\", [\"Lively\", \"Subtle\", \"None\"])\n                .on_finish(move |_, _, cx| update(&sent, cx, |s| *s = true)),\n        )\n        .when(finished, |d| d.child(label(\"Answers sent\", cx)))\n        .into_any_element()\n}"
  }
 ]
