@@ -6,6 +6,8 @@ the page around them is plain HTML, CSS and JavaScript.
 
 Live at <https://salah-driwa.github.io/glint-site/>.
 
+Changing the site? Start with [AGENTS.md](AGENTS.md).
+
 ## Build
 
 Needs a `glint-ui` checkout beside this folder, Python, and:
