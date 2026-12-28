@@ -188,8 +188,8 @@ h2 { scroll-margin-top: calc(var(--bar) + 12px); }
 .filters button:hover { color: var(--fg); background: var(--raised); }
 .filters button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
 .filters .icon { width: 13px; height: 13px; }
-.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 22px 16px; }
-.thumb { display: flex; flex-direction: column; gap: 8px; content-visibility: auto; contain-intrinsic-size: auto 160px; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 19px 16px; }
+.thumb { display: flex; flex-direction: column; gap: 8px; padding-top: 3px; content-visibility: auto; contain-intrinsic-size: auto 160px; }
 .picture {
   display: block; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
   transition: border-color .15s, translate .15s;
