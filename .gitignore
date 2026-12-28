@@ -1,6 +1,7 @@
 # Built by build.ps1. Only dist/ is committed: GitHub Pages publishes it on push.
 /app/gallery.js
 /app/gallery_bg.wasm
+/app/size.txt
 /app/assets/
 /demos.json
 .netlify/

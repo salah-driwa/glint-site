@@ -7,20 +7,46 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #101014; color: #9a9aa8; }
   canvas { display: block; }
-  #status { position: fixed; inset: 0; display: grid; place-items: center; font: 13px system-ui, sans-serif; }
+  #status { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; font: 13px system-ui, sans-serif; }
+  #bar { width: min(240px, 60vw); height: 4px; border-radius: 2px; background: #26262e; overflow: hidden; }
+  #fill { display: block; width: 0; height: 100%; background: #8b7cff; transition: width .2s; }
 </style>
 </head>
 <body>
-<div id="status">Loading Glint…</div>
+<div id="status"><span id="words">Loading Glint…</span><div id="bar" role="progressbar" aria-label="Loading"><span id="fill"></span></div></div>
 <script type="module">
   const status = document.getElementById("status");
+  const words = document.getElementById("words");
+  const fill = document.getElementById("fill");
+
+  // The app's download, counted as it arrives. Compiling still happens while it streams.
+  async function app() {
+    const size = await fetch("size.txt").then((r) => (r.ok ? r.text() : 0)).then(Number).catch(() => 0);
+    const response = await fetch("gallery_bg.wasm");
+    if (!response.ok) throw new Error(`could not download the app: ${response.status}`);
+    let got = 0;
+    const counter = new TransformStream({
+      transform(chunk, controller) {
+        got += chunk.byteLength;
+        const part = size ? Math.min(got / size, 1) : 0;
+        fill.style.width = `${part * 100}%`;
+        words.textContent = part === 1 ? "Starting…" : size
+          ? `Loading Glint… ${Math.floor(part * 100)}%`
+          : `Loading Glint… ${(got / 1e6).toFixed(1)} MB`;
+        controller.enqueue(chunk);
+      },
+    });
+    return new Response(response.body.pipeThrough(counter), { headers: { "Content-Type": "application/wasm" } });
+  }
+
   try {
     const { default: init } = await import("./gallery.js");
-    await init();
+    await init({ module_or_path: app() });
     status.remove();
   } catch (error) {
     console.error(error);
-    status.textContent = "This preview needs a browser with WebGPU or WebGL2.";
+    words.textContent = "This preview needs a browser with WebGPU or WebGL2.";
+    document.getElementById("bar").remove();
   }
 </script>
 </body>
